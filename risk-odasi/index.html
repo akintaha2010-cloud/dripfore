@@ -3,487 +3,664 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dripfore Risk Odası</title>
-<meta name="claude:search" content="Dripfore Risk Odası: uzayda yüzen izometrik 3D bir ofiste, tavşan şeklindeki yapay zeka ajanlarıyla oynanan şirket kriz tatbikatı. Her odada bir tavşan örnek bir şirketin kodunu ve dokümanlarını tarar; oyuncu bulgulara olasılık, etki ve beklenen kayba bakarak karar verir. Koyu arayüz, risk matrisi, geliştirici terminali ve fiyat planları içerir; masa başı tatbikat, siber güvenlik simülasyonu ve oyunlaştırılmış SaaS sitesi olarak da bilinir.">
+<title>RabbitBots İş Simülatörü</title>
+<meta name="claude:search" content="RabbitBots iş simülatörü: piksel sanat tarzında 2D retro bir ofiste, gövdeli tavşan maskotlar bir şirketin kendi verisiyle çalışan 12 aylık Monte Carlo risk simülasyonunu ay ay canlandırır. Müşteri kaybı, kur sıçraması, tedarik kesintisi, siber olay ve batık alacak gibi olaylarda tavşanlar konuşup toplantı odasına koşar; kasadaki paralar, satış ekranı ve koliler gerçek rakamlarla değişir. Şirket gelir tablosu, müşteri, tedarikçi ve personel verisini yükleyip önlemleri karşılaştırabilir; iş simülasyonu, nakit akışı stres testi ve retro ofis oyunu olarak da bilinir.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion: product site that opens straight into the live app, like the RabbitBots Cloud demo
-   IDEA the rabbit night office: isometric rooms floating in space, each room one agent's department
-   PICTURE full-width WebGL office; the active finding's room glows and its rabbit hops
-   COLOUR near-black space #121115, slate walls, warm wood floors, per-room rug colours, red/amber/green status
-   TYPE Inter 800 for headings, Inter text, JetBrains Mono for evidence and terminal
-   LAYOUT laptop: app frame (top bar, agent chips, 3D office, floating finding panel right, bottom toolbar); phone: office then panel */
-:root{color-scheme:dark;--bg:#121115;--p1:#1b1a1f;--p2:#232229;--line:#2e2d35;--ink:#ecebef;--mute:#9a98a3;--red:#ff5a54;--amb:#f2b545;--grn:#4fcf8b;--teal:#2f6f6c}
+/* VOICE work tool dressed as the DripBots app: OLED black, one tonal step for touchables, no outlines
+   IDEA a pixel-art office where the company's own simulation is acted out month by month by the mascots
+   PICTURE 400x240 pixel world: five rooms, day-rhythm windows, vault coins / sales TV / crates / servers driven by data
+   COLOUR Tone palette from the app: #000 ground, tiles #141416/#1B1B1F/#242429, text #fff/#C4C6D0/#848690, amber #FFB13B, rose #FF6482, mint #4CD9A4
+   TYPE Wix Madefor Display 500 everywhere, as in the app
+   LAYOUT laptop: top bar, world (chips top, scenario HUD, timeline bottom), analysis drawer right; phone: bar, world, timeline, drawer */
+:root{color-scheme:dark;--bg:#000;--t1:#141416;--t2:#1B1B1F;--t3:#242429;--sheet:#101012;--ink:#fff;--soft:#C4C6D0;--dim:#848690;--faint:#575860;--amb:#FFB13B;--rose:#FF6482;--mint:#4CD9A4;--snow:#F4F6FA}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:800;letter-spacing:-.025em;line-height:1.08;margin:0}
-button{font:inherit;cursor:pointer;color:inherit}
-:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.band{padding:clamp(40px,6vw,88px) max(4vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
+body{font:500 13.5px/1.55 "Wix Madefor Display",system-ui,sans-serif;overflow:hidden;letter-spacing:.01em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:2px solid var(--snow);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:900px){body{overflow:auto}}
 </style>
 </head>
 <body>
 
 <style>
-.app{position:relative;height:min(100svh,940px);min-height:620px;display:grid;grid-template-rows:auto 1fr;border-bottom:1px solid var(--line)}
-.top{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:#0f0e12;flex-wrap:wrap;z-index:3}
-.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:var(--ink);text-decoration:none}
-.brand i{width:10px;height:10px;border-radius:3px;background:var(--red);box-shadow:0 0 12px var(--red)}
-.ws{color:var(--mute);font-size:13px;white-space:nowrap}
-.nav{display:flex;gap:16px;margin-left:12px;flex-wrap:wrap}
-.nav a{color:var(--mute);text-decoration:none;font-size:13px}
-.nav a:hover{color:var(--ink)}
-.cnt{margin-left:auto;display:flex;gap:4px;background:var(--p1);border:1px solid var(--line);border-radius:10px;padding:4px 6px;font-size:12px;font-variant-numeric:tabular-nums}
-.cnt span{display:flex;align-items:center;gap:5px;padding:2px 7px;border-radius:6px;white-space:nowrap}
-.cnt b{width:7px;height:7px;border-radius:50%;display:inline-block}
-.seg{display:flex;background:var(--p1);border:1px solid var(--line);border-radius:9px;padding:3px}
-.seg button{border:0;background:transparent;font-size:12px;padding:5px 10px;border-radius:6px;min-height:30px;color:var(--mute)}
-.seg button.on{background:var(--ink);color:#111}
-.cta{background:var(--ink);color:#111;border:0;border-radius:9px;padding:8px 14px;font-weight:600;font-size:13px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
-.cta:hover{background:var(--red);color:#fff}
-.stage{position:relative;overflow:hidden}
-#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.chips{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 430px);z-index:2}
-.chip{display:flex;align-items:center;gap:8px;background:rgba(27,26,31,.86);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;padding:5px 10px 5px 5px;font-size:12px}
-.chip i{width:22px;height:22px;border-radius:50%;display:block;position:relative}
-.chip i::before,.chip i::after{content:"";position:absolute;top:-6px;width:6px;height:11px;border-radius:6px;background:inherit}
-.chip i::before{left:4px}.chip i::after{right:4px}
-.chip small{display:block;color:var(--mute);font-size:10.5px;line-height:1.1}
-.chip.act{border-color:var(--red)}
-.chip.act small{color:var(--red)}
-.tag3d{position:absolute;transform:translate(-50%,-100%);pointer-events:none;font-size:11px;font-weight:600;white-space:nowrap;background:rgba(15,14,18,.85);border:1px solid var(--line);padding:2px 8px;border-radius:7px;z-index:1}
-.tag3d.act{border-color:var(--red);color:#fff;background:rgba(120,30,28,.9)}
-.tools{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;z-index:2;max-width:calc(100% - 430px)}
-.tools button{background:rgba(27,26,31,.9);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:12.5px;min-height:36px}
-.tools button:hover{border-color:var(--ink)}
-.tools .go{background:color-mix(in srgb,var(--grn) 22%,#1b1a1f);border-color:color-mix(in srgb,var(--grn) 55%,transparent);color:#bff3d6}
-.hint{position:absolute;right:420px;bottom:14px;font-size:11.5px;color:var(--mute);z-index:2}
-.panel{position:absolute;top:12px;right:12px;bottom:12px;width:392px;background:rgba(24,23,28,.94);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;z-index:2;overflow:hidden}
-.pbody{padding:16px;overflow-y:auto;flex:1}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
-.st{padding:9px 10px;border-right:1px solid var(--line)}
-.st:last-child{border-right:0}
-.st small{display:block;color:var(--mute);font-size:10.5px}
-.st b{font-size:15px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.bar{height:4px;border-radius:4px;background:var(--line);margin-top:5px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:4px;transition:width .6s}
-.who{display:flex;align-items:center;gap:10px}
-.av{width:36px;height:36px;border-radius:50%;flex:none;position:relative;margin-top:8px}
-.av::before,.av::after{content:"";position:absolute;top:-9px;width:9px;height:17px;border-radius:9px;background:inherit}
-.av::before{left:7px}.av::after{right:7px}
-.who small{display:block;color:var(--mute);font-size:11.5px}
-.who strong{font-size:14px}
-.wk{margin-left:auto;font-size:11.5px;color:var(--mute);white-space:nowrap}
-.card h2{font-size:21px;margin:14px 0 6px}
-.d{color:var(--mute);margin:0 0 10px;font-size:13.5px}
-.ev{font:12px/1.55 "JetBrains Mono",monospace;background:#0e0d11;border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin:0 0 10px;overflow-x:auto;white-space:pre;color:#d7d3e0}
-.ana{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.tg{border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-size:11.5px;white-space:nowrap}
-.tg.hot{border-color:var(--red);color:var(--red)}
-.ch{display:grid;gap:8px}
-.opt{display:grid;gap:2px;text-align:left;background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;transition:border-color .15s}
-.opt:hover{border-color:var(--ink)}
-.opt b{font-weight:600;font-size:13.5px}
-.opt span{color:var(--mute);font-size:12.5px}
-.opt em{font-style:normal;font-size:11.5px;color:#cfcbd8;display:flex;justify-content:space-between;gap:8px;margin-top:4px}
-.res{border-radius:12px;padding:12px;background:var(--p2)}
-.res.bad{background:color-mix(in srgb,var(--red) 16%,var(--p1));border:1px solid color-mix(in srgb,var(--red) 40%,transparent)}
-.res.good{background:color-mix(in srgb,var(--grn) 12%,var(--p1));border:1px solid color-mix(in srgb,var(--grn) 35%,transparent)}
-.res p{margin:0 0 10px;font-size:13.5px}
-.pbtn{background:var(--ink);color:#111;border:0;border-radius:9px;padding:9px 14px;font-weight:600;font-size:13px;min-height:38px}
-.pbtn:hover{background:var(--red);color:#fff}
-.mx{border-top:1px solid var(--line);padding:12px 16px}
-.mx summary{cursor:pointer;font-size:12.5px;font-weight:600;list-style:none;display:flex;justify-content:space-between}
-.mx summary span{color:var(--mute);font-weight:400}
-.grid{display:grid;grid-template-columns:18px repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,26px) 16px;gap:3px;margin-top:10px}
-.cell{border-radius:5px;display:flex;align-items:center;justify-content:center;gap:2px}
-.cell i{width:9px;height:9px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.4)}
-.cell i.now{background:var(--red)!important;animation:pulse 1s infinite}
-@keyframes pulse{50%{transform:scale(1.5)}}
-.ax{font-size:10px;color:var(--mute);display:flex;align-items:center;justify-content:center}
-.log{list-style:none;padding:0;margin:10px 0 0;font-size:12px;display:grid;gap:4px}
-.log li{display:flex;justify-content:space-between;gap:10px;color:var(--mute)}
-.log li span:last-child{white-space:nowrap}
-.note{font-size:11px;color:var(--mute);padding:0 16px 12px}
-.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px;z-index:0}
-@media(max-width:900px){
- .app{height:auto;min-height:0}
- .stage{display:flex;flex-direction:column}
- .canvasbox{position:relative;height:58svh;min-height:340px}
- .panel{position:relative;inset:auto;width:auto;margin:0 10px 10px}
- .chips{max-width:calc(100% - 24px);flex-wrap:nowrap;overflow-x:auto;right:12px;scrollbar-width:none}
- .chip{flex:none}
- .tag3d{font-size:10px;padding:1px 6px}
- .tools{position:relative;left:auto;bottom:auto;max-width:none;padding:10px}
- .hint{display:none}
- .nav{display:none}
-}
-@media(min-width:901px){.canvasbox{position:absolute;inset:0}}
+.shell{height:100%;display:grid;grid-template-rows:52px minmax(0,1fr);grid-template-columns:minmax(0,1fr) auto}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--bg)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;white-space:nowrap;letter-spacing:-.1px}
+.brand img{width:26px;height:26px;image-rendering:pixelated}
+.pill{background:var(--t1);border-radius:12px;padding:7px 12px;font-size:12.5px;color:var(--soft);white-space:nowrap}
+.pill:hover{background:var(--t3);color:var(--ink)}
+.pill.go{background:#0f2a21;color:var(--mint)}
+.pill.go:disabled{opacity:.5}
+.cnt{display:flex;gap:2px;background:var(--t1);border-radius:12px;padding:4px 6px;font-size:12px;margin-left:auto}
+.cnt span{display:flex;align-items:center;gap:5px;padding:2px 7px}
+.cnt i{width:7px;height:7px;border-radius:50%}
+.acts{display:flex;gap:6px;align-items:center}
+@media(max-width:1100px){.acts .opt{display:none}}
+@media(max-width:900px){.shell{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}.top{flex-wrap:wrap;padding:10px 12px}.cnt{margin-left:0}}
 </style>
-<section class="app" id="top">
+<div class="shell">
  <header class="top">
-  <a class="brand" href="#top"><i></i>Dripfore Cloud</a>
-  <span class="ws">Acme Pay · Tatbikat</span>
-  <nav class="nav"><a href="#nasil">Nasıl çalışır</a><a href="#ajanlar">Ajanlar</a><a href="#gelistirici">Geliştiriciler</a><a href="#fiyat">Fiyatlar</a></nav>
-  <div class="cnt" aria-label="Bulgu durumu"><span title="Atlatıldı"><b style="background:var(--grn)"></b><em id="cOk">0</em></span><span title="Açık"><b style="background:var(--amb)"></b><em id="cOpen">0</em></span><span title="Zarar"><b style="background:var(--red)"></b><em id="cBad">0</em></span></div>
-  <div class="seg" role="group" aria-label="Görünüm"><button id="v3" class="on" type="button">3D</button><button id="v2" type="button">2D</button></div>
-  <a class="cta" href="#pilot">Pilot iste</a>
+  <div class="brand"><img id="logo" alt="">RabbitBots</div>
+  <button class="pill" id="wsBtn" type="button"><span id="wsName">Kuzey Tekstil A.Ş.</span> ▾</button>
+  <div class="cnt" aria-label="Risk durumu"><span title="Düşük"><i style="background:var(--mint)"></i><b class="num" id="sG">0</b></span><span title="Dikkat"><i style="background:var(--amb)"></i><b class="num" id="sA">0</b></span><span title="Kritik"><i style="background:var(--rose)"></i><b class="num" id="sR">0</b></span></div>
+  <div class="acts">
+   <button class="pill opt" id="aBrief" type="button">☀ Sabah Brifingi</button>
+   <button class="pill opt" id="aBoss" type="button">♛ AI Yönetici</button>
+   <button class="pill" id="aDrop" type="button">⇪ Veri Yükle</button>
+   <button class="pill go" id="aRun" type="button">▶ Tümünü Çalıştır</button>
+   <button class="pill" id="srcBtn" type="button" title="Kaynaklar">ⓘ</button>
+  </div>
  </header>
- <div class="stage">
-  <div class="canvasbox">
-   <div class="loading" id="loading">Ofis yükleniyor…</div>
-   <canvas id="gl" aria-label="Tavşan ajanların 3D ofisi"></canvas>
-   <div class="chips" id="chips"></div>
-   <div id="tags"></div>
-   <div class="hint">Sürükle: döndür · Tekerlek: yakınlaş · R: baştan · Boşluk: zıpla</div>
-  </div>
-  <div class="tools"><button type="button" id="tBrief">Sabah Brifingi</button><button type="button" id="tFocus">Bulguya odaklan</button><button type="button" id="tReset">Kamerayı sıfırla</button><button type="button" class="go" id="tNew">▶ Yeni tatbikat</button></div>
-  <aside class="panel">
-   <div class="stats" id="stats"></div>
-   <div class="pbody card" id="card"></div>
-   <details class="mx" open><summary>Risk matrisi <span>olasılık × etki</span></summary><div class="grid" id="grid"></div><ol class="log" id="log"></ol></details>
-   <p class="note">Acme Pay, repo, bulgular ve tutarlar kurgudur.</p>
-  </aside>
- </div>
-</section>
 
 <style>
-.sec h2{font-size:clamp(30px,4.4vw,52px);max-width:18ch}
-.lead{color:var(--mute);font-size:17px;max-width:60ch;margin:16px 0 0}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:32px}
-.box{background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:20px}
-.steps b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--p2);border:1px solid var(--line);font-size:13px}
-.steps h3{font-size:18px;margin:14px 0 6px}
-.steps p{color:var(--mute);margin:0;font-size:14px}
-@media(max-width:800px){.steps{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.chips{display:flex;gap:6px;padding:4px 12px 8px;overflow-x:auto;scrollbar-width:none;flex:none}
+.chip{display:flex;align-items:center;gap:8px;background:var(--t1);border-radius:14px;padding:4px 11px 4px 4px;cursor:pointer;flex:none;transition:background .15s}
+.chip:hover{background:var(--t2)}
+.chip.sel{background:var(--t3)}
+.chip canvas{width:28px;height:28px;image-rendering:pixelated;border-radius:9px;background:var(--t2)}
+.chip b{display:block;font-size:11.5px;font-weight:600;line-height:1.15}
+.chip small{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--dim);line-height:1.2}
+.chip small i{width:6px;height:6px;border-radius:50%}
+.world{position:relative;flex:1;min-height:0;display:grid;place-items:center;padding:0 12px}
+.frame{position:relative;border-radius:16px;overflow:hidden;background:#07070a}
+#px{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.ov{position:absolute;inset:0;pointer-events:none}
+.bub{position:absolute;transform:translate(-50%,-100%);background:var(--snow);color:#000;font-size:11.5px;font-weight:600;padding:5px 9px;border-radius:10px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.bub::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:var(--snow)}
+.bub.bad{background:var(--rose);color:#fff}.bub.bad::after{border-top-color:var(--rose)}
+.bub.warn{background:var(--amb);color:#000}.bub.warn::after{border-top-color:var(--amb)}
+.bub.ok{background:var(--mint);color:#000}.bub.ok::after{border-top-color:var(--mint)}
+.ntag{position:absolute;transform:translate(-50%,4px);font-size:10px;color:var(--soft);background:rgba(0,0,0,.65);padding:1px 6px;border-radius:6px;white-space:nowrap}
+.hud{position:absolute;left:10px;top:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.hud div{background:rgba(16,16,18,.86);border-radius:11px;padding:5px 10px;font-size:11px;color:var(--dim)}
+.hud b{display:block;color:var(--ink);font-size:13.5px;font-weight:600}
+.alarm{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 3px var(--rose),inset 0 0 60px rgba(255,100,130,.35);opacity:0;transition:opacity .3s}
+.alarm.on{opacity:1;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+.tl{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px 12px;flex-wrap:wrap}
+.tl .play{width:38px;height:38px;border-radius:12px;background:var(--snow);color:#000;font-size:14px;flex:none}
+.months{flex:1;min-width:240px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.months button{height:38px;border-radius:9px;background:var(--t1);font-size:10.5px;color:var(--dim);position:relative;padding:0}
+.months button i{position:absolute;left:6px;right:6px;bottom:5px;height:3px;border-radius:2px}
+.months button.on{background:var(--t3);color:var(--ink)}
+.months button.past{color:var(--soft)}
+.seg{display:flex;background:var(--t1);border-radius:12px;padding:3px}
+.seg button{background:transparent;border-radius:9px;padding:6px 10px;font-size:11.5px;color:var(--dim)}
+.seg button.on{background:var(--t3);color:var(--ink)}
+.drop{position:absolute;inset:0;z-index:5;display:none;place-items:center;background:rgba(0,0,0,.85);font-size:15px;border:2px dashed var(--faint);border-radius:16px}
+.drop.on{display:grid}
+@media(max-width:900px){.world{padding:0 8px}.stage{overflow:visible}}
+@media(max-width:600px){.hud{left:6px;top:4px;gap:3px}.hud div{padding:2px 7px;font-size:9.5px}.hud div:nth-child(n+3){display:none}.hud b{font-size:11px}.bub{font-size:10px;padding:3px 6px}}
 </style>
-<section class="band sec" id="nasil">
- <div class="wrap">
-  <h2>Kriz gelmeden tatbikatını yap.</h2>
-  <p class="lead">Dripfore, şirketinin gerçek kodundan, altyapısından ve politika dokümanlarından kriz senaryoları üretir. Yönetim ekibi senaryoyu tavşan ofisinde oynar; sonunda denetçiye verilebilecek kanıtlı bir tatbikat raporu çıkar.</p>
-  <div class="steps">
-   <div class="box"><b>1</b><h3>Kaynaklarını bağla</h3><p>GitHub, bulut hesabı ve politika klasörü. Salt okuma izniyle; kod sunucularımızda saklanmaz.</p></div>
-   <div class="box"><b>2</b><h3>Tavşanlar senaryo kurar</h3><p>Sızmış anahtar, açıklı paket, kapalı 2FA, denenmemiş yedek, politika ile gerçek arasındaki çelişki. Her bulgu dosya ve satırla gelir.</p></div>
-   <div class="box"><b>3</b><h3>Ekip oynar, rapor çıkar</h3><p>Kararlar, beklenen kayıp hesabı ve öncelik listesi DORA, NIS2 ve 7545 sayılı Kanun başlıklarıyla eşlenmiş bir raporda toplanır.</p></div>
+ <main class="stage" id="stage">
+  <div class="chips" id="chips"></div>
+  <div class="world" id="world">
+   <div class="frame" id="frame">
+    <canvas id="px" width="400" height="240" aria-label="Piksel ofis: tavşan ajanlar şirket senaryosunu canlandırıyor"></canvas>
+    <div class="ov" id="ov"></div>
+    <div class="hud" id="hud"></div>
+    <div class="alarm" id="alarm"></div>
+   </div>
   </div>
- </div>
-</section>
+  <div class="tl">
+   <button class="play" id="play" type="button" title="Oynat / durdur">❚❚</button>
+   <div class="months" id="months" role="group" aria-label="Aylar"></div>
+   <div class="seg" id="scen" role="group" aria-label="Senaryo"><button data-s="p10" type="button">Kötü %10</button><button data-s="p50" class="on" type="button">Medyan</button><button data-s="p90" type="button">İyi %90</button></div>
+   <div class="seg" id="spd" role="group" aria-label="Hız"><button data-v="1" class="on" type="button">1×</button><button data-v="2" type="button">2×</button><button data-v="4" type="button">4×</button></div>
+  </div>
+  <div class="drop" id="drop">CSV, Excel veya JSON dosyanı bırak</div>
+  <div class="toast" id="toast"></div>
+  <input type="file" id="file" accept=".csv,.xlsx,.xls,.json" multiple hidden>
+ </main>
 
 <style>
-.agents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:32px}
-.ag{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
-.ag .av{width:44px;height:44px;margin-top:10px}
-.ag h3{font-size:16px}
-.ag small{color:var(--mute);font-size:12px}
-.ag p{color:var(--mute);margin:6px 0 0;font-size:14px}
-@media(max-width:900px){.agents{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.agents{grid-template-columns:minmax(0,1fr)}}
+.drawer{width:430px;background:var(--sheet);display:flex;flex-direction:column;min-height:0;border-radius:20px 0 0 0}
+.drawer.closed{width:0;overflow:hidden}
+@media(min-width:901px){.drawer.wide{width:min(620px,48vw)}}
+.tbl td.r input{min-width:104px}
+.tbl input[type=month]{min-width:130px;color-scheme:dark}
+.tabs{display:flex;gap:4px;padding:12px 12px 6px;align-items:center;flex-wrap:wrap}
+.tabs button{background:transparent;border-radius:10px;padding:6px 10px;font-size:12.5px;color:var(--dim)}
+.tabs button.on{background:var(--t2);color:var(--ink)}
+.tabs .x{margin-left:auto}
+.dbody{flex:1;overflow-y:auto;padding:8px 16px 18px}
+.dbody h2{font-size:21px;font-weight:500;letter-spacing:-.4px;line-height:1.2;margin:4px 0 6px}
+.lede{color:var(--dim);margin:0 0 14px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.kpi{background:var(--t1);border-radius:14px;padding:10px 12px}
+.kpi small{display:block;color:var(--dim);font-size:11px}
+.kpi b{font-size:18px;font-weight:600}
+.kpi em{font-style:normal;font-size:11px;margin-left:6px}
+.fig{position:relative;height:190px;background:var(--t1);border-radius:14px;margin-bottom:6px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{fill:var(--dim);font-size:10.5px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--dim);margin-bottom:12px}
+.legend i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.h3{font-size:12px;color:var(--dim);margin:16px 0 8px}
+.risk{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:start;padding:11px;background:var(--t1);border-radius:14px;margin-bottom:6px}
+.risk canvas{width:30px;height:30px;image-rendering:pixelated;border-radius:9px;background:var(--t2)}
+.risk b{display:block;font-size:13px;font-weight:600}
+.risk small{color:var(--dim);font-size:11.5px}
+.risk .el{text-align:right;font-size:12.5px}
+.risk .el small{display:block}
+.sev{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.ev{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:4px;grid-column:2/-1}
+.ev li{font-size:11.5px;color:var(--soft);padding-left:11px;position:relative}
+.ev li::before{content:"";position:absolute;left:0;top:7px;width:4px;height:4px;border-radius:50%;background:var(--faint)}
+.mbtn{grid-column:2/-1;justify-self:start;margin-top:6px;background:var(--t3);border-radius:9px;padding:5px 10px;font-size:11.5px;color:var(--soft)}
+.mbtn.on{background:#0f2a21;color:var(--mint)}
+.sw{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:11px 12px;background:var(--t1);border-radius:14px;margin-bottom:6px}
+.sw input{width:16px;height:16px;margin-top:2px;accent-color:var(--mint)}
+.sw b{font-weight:600;font-size:12.5px}
+.sw small{display:block;color:var(--dim);font-size:11.5px}
+.sw .dl{font-size:11.5px;text-align:right}
+.note{font-size:11px;color:var(--faint);margin-top:12px}
+.log{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.log li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px;font-size:12px;background:var(--t1);border-radius:11px;padding:7px 10px;cursor:pointer;align-items:center}
+.log li:hover{background:var(--t2)}
+.log li span:first-child{color:var(--dim)}
+.dz{background:var(--t1);border-radius:14px;padding:14px;text-align:center;color:var(--dim);margin-bottom:10px}
+.btn2{background:var(--t3);border-radius:9px;padding:6px 11px;font-size:12px;margin:3px 2px;color:var(--soft)}
+.btn2:hover{color:var(--ink)}
+.tbl{overflow-x:auto;margin-bottom:6px;background:var(--t1);border-radius:12px;padding:4px}
+.tbl table{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{text-align:left;color:var(--dim);font-weight:500;padding:5px 5px;white-space:nowrap}
+.tbl input,.tbl select{width:100%;min-width:60px;background:transparent;border:0;border-radius:6px;padding:4px 5px;font-size:12px}
+.tbl input:focus,.tbl select:focus{background:var(--t3)}
+.tbl td.r input{text-align:right}
+.tbl .del{background:transparent;color:var(--faint);padding:2px 6px}
+.paste{background:var(--t1);border-radius:14px;padding:12px;margin-bottom:10px;display:grid;gap:7px}
+.paste small{color:var(--dim);font-size:11.5px}
+.paste textarea,.paste select{width:100%;background:var(--t3);border:0;border-radius:9px;padding:8px;font:12px/1.4 ui-monospace,monospace;color:var(--ink);resize:vertical}
+.paste select{font-family:inherit}
+.btn2.hi{background:var(--snow);color:#000}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--snow);color:#000;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:12px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.msg{font-size:12px;padding:9px 11px;border-radius:12px;background:var(--t2);margin-bottom:10px;display:none}
+.src{display:grid;gap:6px;font-size:12.5px}
+.src div{padding:10px 12px;background:var(--t1);border-radius:13px}
+.src small{color:var(--dim);display:block}
+.src a{color:#BBCEFF}
+@media(max-width:900px){.drawer{width:auto;border-radius:20px 20px 0 0}.drawer.closed{width:auto}.tbl input,.tbl select{font-size:16px}}
 </style>
-<section class="band sec" id="ajanlar" style="padding-top:0">
- <div class="wrap">
-  <h2>Her odada bir uzman.</h2>
-  <div class="agents" id="agents"></div>
- </div>
-</section>
+ <aside class="drawer" id="drawer" aria-label="Analiz">
+  <div class="tabs" role="tablist"><button data-t="ozet" class="on" type="button">Özet</button><button data-t="riskler" type="button">Riskler</button><button data-t="kararlar" type="button">Kararlar</button><button data-t="veri" type="button">Veri</button><button data-t="kaynak" type="button">Kaynaklar</button><button class="x" id="dClose" type="button" title="Kapat">✕</button></div>
+  <div class="dbody" id="dbody"></div>
+ </aside>
+</div>
 
-<style>
-.dev{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
-.term{background:#0c0b0f;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.term .bar2{display:flex;align-items:center;gap:7px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
-.term .bar2 i{width:9px;height:9px;border-radius:50%;background:var(--line)}
-.term .bar2 button{margin-left:auto;background:var(--p2);border:1px solid var(--line);border-radius:7px;padding:5px 10px;font-size:12px;min-height:30px}
-.term pre{margin:0;padding:14px 16px;font:13px/1.75 "JetBrains Mono",monospace;overflow-x:auto;color:#e2dfe8}
-.c{color:var(--mute)}.k{color:var(--red)}.a{color:var(--amb)}.g{color:var(--grn)}
-.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:20px}
-.pills span{border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12.5px}
-@media(max-width:850px){.dev{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band sec" id="gelistirici" style="padding-top:0">
- <div class="wrap dev">
-  <div>
-   <h2>Ofisi sevmeyen için tek komut.</h2>
-   <p class="lead">Tavşanlar terminalde de çalışır. CI hattına ekle, her pull request'te kritik bulgular yorum olarak gelsin. Ofis görünümü tatbikat ve yönetim sunumu içindir; günlük iş için liste ve CLI yeter.</p>
-   <div class="pills"><span>CLI</span><span>REST API</span><span>GitHub Action</span><span>Webhook</span><span>Jira</span></div>
-  </div>
-  <div class="term">
-   <div class="bar2"><i></i><i></i><i></i>&nbsp;terminal<button id="copy" type="button">Kopyala</button></div>
-<pre><span class="c"># örnek çıktı</span>
-<span class="k">$</span> npx dripfore scan github.com/acme/payments-api
-
-  Anahtar Bekçisi   <span class="k">KRİTİK</span>  config/aws.env:3     açık erişim anahtarı
-  Bağımlılık Tav.   <span class="k">KRİTİK</span>  package-lock.json    uzaktan kod çalıştırma açığı
-  Erişim Tavşanı    <span class="a">YÜKSEK</span>  github org           6 üyede 2FA kapalı
-  Süreklilik Tav.   <span class="a">YÜKSEK</span>  docs/runbook.md      geri yükleme testi yok
-  Doküman Tavşanı   <span class="g">ORTA</span>    policies/access.md   politika ↔ altyapı çelişkisi
-
-<span class="c">5 bulgu · tatbikat senaryosu hazır → dripfore drill --office</span></pre>
-  </div>
- </div>
-</section>
-
-<style>
-.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:32px}
-.plan{display:flex;flex-direction:column;gap:12px}
-.plan.hl{border-color:var(--ink)}
-.plan h3{font-size:18px}
-.pr{font-size:clamp(26px,3vw,34px);font-weight:800;white-space:nowrap}
-.pr small{font-size:13px;font-weight:500;color:var(--mute)}
-.plan ul{list-style:none;padding:0;margin:0;display:grid;gap:7px;color:var(--mute);font-size:14px}
-.plan li::before{content:"✓  ";color:var(--grn)}
-.plan .cta,.plan .gh{margin-top:auto;justify-content:center}
-.gh{background:transparent;border:1px solid var(--line);border-radius:9px;padding:8px 14px;font-size:13px;text-decoration:none;color:var(--ink);min-height:36px;display:inline-flex;align-items:center}
-.gh:hover{border-color:var(--ink)}
-.small{font-size:12px;color:var(--mute);margin-top:12px}
-@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band sec" id="fiyat" style="padding-top:0">
- <div class="wrap">
-  <h2>Küçük başla, denetime hazır bitir.</h2>
-  <div class="plans">
-   <div class="box plan"><h3>Ücretsiz</h3><div class="pr">$0</div><ul><li>Hazır senaryolarla 1 tatbikat</li><li>3 tavşan ajan</li><li>Risk matrisi ve özet</li></ul><a class="gh" href="#top">Şimdi oyna</a></div>
-   <div class="box plan hl"><h3>Takım</h3><div class="pr">$399 <small>/ ay</small></div><ul><li>Kendi repo ve dokümanlarından senaryo</li><li>Çeyreklik tatbikat, sınırsız katılımcı</li><li>Kanıtlı tatbikat raporu</li><li>CLI, API ve GitHub Action</li></ul><a class="cta" href="#pilot">30 gün pilot</a></div>
-   <div class="box plan"><h3>Uyum paketi</h3><div class="pr">Yıllık <small>görüşmeyle</small></div><ul><li>DORA, NIS2 ve 7545 eşlemesi</li><li>Politika ↔ gerçeklik raporu</li><li>SSO, denetim kaydı</li><li>İsteğe bağlı on-premise</li></ul><a class="gh" href="#pilot">Bize yaz</a></div>
-  </div>
-  <p class="small">Fiyatlar örnektir; pazar doğrulaması sürüyor.</p>
- </div>
-</section>
-
-<style>
-.pil{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
-.pil ul{list-style:none;padding:0;margin:0}
-.pil li{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;font-size:14px}
-.pil li span{color:var(--mute);white-space:nowrap}
-footer{border-top:1px solid var(--line);padding:22px max(4vw,16px) 34px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;font-size:13px}
-footer small{display:block;color:var(--mute);font-size:11.5px}
-footer b{font-size:19px;font-variant-numeric:tabular-nums}
-footer .end{text-align:right;color:var(--mute)}
-@media(max-width:800px){.pil{grid-template-columns:minmax(0,1fr)}footer{grid-template-columns:repeat(2,minmax(0,1fr))}footer .end{text-align:left}}
-</style>
-<section class="band sec" id="pilot" style="padding-top:0">
- <div class="wrap pil">
-  <div>
-   <h2>30 günlük ücretli pilot.</h2>
-   <p class="lead">Bir repo ve bir doküman klasörüyle başlarız. İlk hafta tavşanlar tarar, ikinci hafta yönetim ekibinle tatbikatı oynarız, ay sonunda kanıtlı rapor ve öncelik listesi elinde olur.</p>
-   <div class="pills" style="margin-top:22px"><a class="cta" href="https://dripfore.com/rabbitbots">Tavşan ofisine git ↗</a><a class="gh" href="#top">Önce demoyu oyna</a></div>
-  </div>
-  <ul>
-   <li>Kanıtlı bulgu listesi<span>dosya, satır, kaynak</span></li>
-   <li>Beklenen kayıp hesabı<span>olasılık × etki</span></li>
-   <li>Denetçiye verilebilir rapor<span>DORA · NIS2 · 7545</span></li>
-   <li>Son karar ekibinde<span>tavşanlar önerir</span></li>
-  </ul>
- </div>
-</section>
-<footer>
- <div><small>İstanbul</small><b id="c0">--:--</b></div>
- <div><small>Londra</small><b id="c1">--:--</b></div>
- <div><small>San Francisco</small><b id="c2">--:--</b></div>
- <div class="end">© 2026 Dripfore</div>
-</footer>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
-/* ---------- data ---------- */
-const RAB=[{n:'Anahtar Bekçisi',r:'Gizli bilgiler',c:'#f2efe9',rug:'#3e4f6e',d:'Repo geçmişinde, ortam dosyalarında ve loglarda sızmış şifre, token ve API anahtarlarını arar.'},
-{n:'Bağımlılık Tavşanı',r:'Yazılım',c:'#d8c3a4',rug:'#2f5f60',d:'Kullandığın kütüphanelerdeki bilinen açıkları ve bakımı bırakılmış paketleri bulur.'},
-{n:'Erişim Tavşanı',r:'Kimlik ve yetki',c:'#bba9d8',rug:'#4a3f5e',d:'2FA kapalı hesapları, fazla yetkili kullanıcıları ve ayrılan kişilerin açık kalan erişimlerini yakalar.'},
-{n:'Süreklilik Tavşanı',r:'Operasyon',c:'#9fd3c0',rug:'#3d5a48',d:'Yedekleri, geri yükleme testlerini ve tek kişiye bağlı kritik kodu izler.'},
-{n:'Doküman Tavşanı',r:'Politika ve uyum',c:'#f0a39c',rug:'#6a4a3a',d:'Politikada yazan ile altyapıda gerçekte olan arasındaki çelişkileri kanıtıyla gösterir.'},
-{n:'Sabah Özeti',r:'Yönetim',c:'#f3d27a',rug:'#5e5640',d:'Toplantı odasında oturur; her sabah en kritik üç riski ve bekleyen kararları özetler.'}];
-const EV=[
-{k:'secret',r:0,cat:'Gizli bilgi',t:'AWS anahtarı repo geçmişinde açıkta',d:'Üç ay önceki bir commit\'te üretim ortamının erişim anahtarı duruyor. Dosya silinmiş ama geçmişte okunabiliyor.',e:'config/aws.env:3  AWS_SECRET_ACCESS_KEY=wJal••••\ncommit 4f2a91c · 94 gün önce',p:4,i:5,
-ch:[{l:'Anahtarı iptal et, geçmişi temizle',s:'Yarım gün kesinti riski.',fx:[-15,0,-6],q:.03,bad:[-120,-3,-4],bm:'Anahtar iptalden önce kullanılmıştı, sınırlı log erişimi oldu.',gm:'Anahtar kapandı. Loglarda yabancı kullanım yok.'},
- {l:'Dosyayı sil, yeni commit at',s:'5 dakika, kesinti yok.',fx:[0,0,0],q:.45,bad:[-400,-15,-10],bm:'Geçmişteki anahtar bulundu; sunucular ele geçirildi, müşteri verisi sızdı.',gm:'Bu sefer kimse fark etmedi. Anahtar hâlâ geçerli ama.'},
- {l:'Repo gizli, bekle',s:'Hiçbir şey yapma.',fx:[0,0,0],q:.3,bad:[-400,-15,-10],bm:'Ayrılan bir yüklenicinin hâlâ repoya erişimi vardı.',gm:'Şimdilik sorun çıkmadı.'}]},
-{k:'dep',r:1,cat:'Yazılım',t:'Log kütüphanesinde kritik açık',d:'Ödeme servisinin log kütüphanesinde uzaktan kod çalıştırma açığı yayınlandı. Güncelleme var, test edilmedi.',e:'package-lock.json  log-lib 2.14.0 → 2.17.1\nönem: kritik · istismar kodu: herkese açık',p:3,i:5,
-ch:[{l:'Bugün yamala',s:'Küçük bozulma riski.',fx:[-10,0,-5],q:.12,bad:[-40,-4,-6],bm:'Güncelleme bir ödeme akışını bozdu, iki saat kesinti.',gm:'Yama sorunsuz yayında.'},
- {l:'Geçici güvenlik duvarı kuralı',s:'Yamayı sonraki sprinte bırak.',fx:[-3,0,-1],q:.2,bad:[-250,-10,-6],bm:'Saldırgan kuralı başka yoldan aştı.',gm:'Kural denemeleri durdurdu, yama planlandı.'},
- {l:'Sonraki sprinte bırak',s:'Ekip hızını koru.',fx:[0,0,2],q:.5,bad:[-400,-18,-10],bm:'Açık istismar edildi, ödeme servisi bir gün kapalı kaldı.',gm:'Saldırı gelmedi. Bu sefer.'}]},
-{k:'mfa',r:2,cat:'Erişim',t:'6 geliştiricide 2FA kapalı',d:'GitHub organizasyonunda 6 üyede iki aşamalı doğrulama kapalı. Biri iki ay önce ayrılmış bir yüklenici.',e:'github org acme  ·  2FA kapalı: 6/41\neski yüklenici: son giriş 12 gün önce',p:3,i:4,
-ch:[{l:'2FA zorunlu, yükleniciyi çıkar',s:'Birkaç kişi bir saat iş kaybeder.',fx:[-2,0,-2],q:.02,bad:[-50,-2,-2],bm:'Çıkarılmadan önce bir dal kopyalanmıştı.',gm:'Bütün hesaplar 2FA\'lı, eski erişim kapandı.'},
- {l:'Sadece yükleniciyi çıkar',s:'Hızlı, kimse rahatsız olmaz.',fx:[0,0,0],q:.2,bad:[-150,-6,-4],bm:'Şifresi sızan bir geliştirici hesabı ele geçirildi.',gm:'Eski erişim kapandı.'},
- {l:'Hatırlatma maili at',s:'Kibar ama zorlamaz.',fx:[0,0,0],q:.35,bad:[-200,-8,-5],bm:'Yüklenici hesabı ele geçirildi, repo kopyalandı.',gm:'Dört kişi 2FA açtı.'}]},
-{k:'backup',r:3,cat:'Operasyon',t:'Yedek var, geri yükleme hiç denenmedi',d:'Runbook "günlük yedek alınır" diyor. Son geri yükleme testi 14 ay önce yarıda kalmış.',e:'docs/runbook.md:42  "Günlük veritabanı yedeği alınır."\nbaşarılı geri yükleme testi: bulunamadı',p:2,i:5,
-ch:[{l:'Bu hafta tam geri yükleme tatbikatı',s:'Bir gün, iki mühendis.',fx:[-12,0,-4],q:.02,bad:[-60,-2,-4],bm:'Tatbikatta yanlışlıkla canlı ortama dokunuldu.',gm:'Yedeklerin %20\'si bozuk çıktı, düzeltildi.'},
- {l:'Prosedürü güncelle',s:'Kâğıt üstünde düzelir.',fx:[-2,0,0],q:.15,bad:[-350,-15,-12],bm:'Disk arızasında yedekler bozuk çıktı. Üç günlük veri gitti.',gm:'Prosedür güncellendi, felaket gelmedi.'},
- {l:'Yedek var, yeter',s:'Bir şey yapma.',fx:[0,0,0],q:.2,bad:[-350,-15,-12],bm:'Fidye saldırısında yedekler de şifrelenmişti.',gm:'Bu çeyrek de sorunsuz geçti.'}]},
-{k:'bus',r:3,cat:'Operasyon',t:'Ödeme modülü tek kişiye bağlı',d:'Ödeme modülü commit\'lerinin %92\'si tek geliştiricide. Doküman yok, kişi 3 hafta izne çıkıyor.',e:'src/payments/  bus factor: 1\nM. Kaya: 1.284 commit (%92)',p:3,i:4,
-ch:[{l:'İzinden önce eşli çalışma ve devir',s:'İki hafta yavaşlama.',fx:[-10,0,-6],q:.05,bad:[-40,-2,-3],bm:'Devirde bir entegrasyon detayı eksik kaldı.',gm:'İki kişi daha modülü biliyor.'},
- {l:'Tavşan koddan doküman üretsin',s:'Hızlı, kimse yavaşlamaz.',fx:[-3,0,-1],q:.2,bad:[-90,-4,-6],bm:'Acil hatada kimse dokümana güvenip uygulayamadı.',gm:'Doküman ilk acil durumda işe yaradı.'},
- {l:'Dönünce hallederiz',s:'Plan değişmez.',fx:[0,0,1],q:.4,bad:[-180,-10,-8],bm:'İzinde ödeme hatası çıktı, iki gün çözülemedi.',gm:'İzin sakin geçti.'}]},
-{k:'policy',r:4,cat:'Uyum',t:'Politika ile altyapı çelişiyor',d:'Bankacılık müşterisi 180 soruluk güvenlik anketi istedi. Erişim politikası "VPN zorunlu" diyor, altyapıda VPN yok.',e:'policies/access.md  son güncelleme: Mart 2023\nçelişki: "VPN zorunlu" ↔ altyapıda VPN kaydı yok',p:4,i:3,
-ch:[{l:'Gerçeğe göre güncelle, dürüst cevapla',s:'Bir hafta iş, anlaşma gecikir.',fx:[-8,4,-3],q:.15,bad:[-60,-3,0],bm:'Müşteri ek denetim istedi, anlaşma bir ay kaydı.',gm:'Anket geçti, anlaşma imzalandı.'},
- {l:'Eski dokümana göre doldur',s:'Anlaşma hemen kapanır.',fx:[60,0,0],q:.4,bad:[-220,-18,-2],bm:'Denetimde politika ile gerçek uyuşmadı, sözleşme feshedildi.',gm:'Anlaşma kapandı, kimse kontrol etmedi.'},
- {l:'Anlaşmayı ertele',s:'Risk yok, gelir de yok.',fx:[0,-4,0],q:.3,bad:[-120,-6,0],bm:'Müşteri rakibe gitti.',gm:'Müşteri bekledi.'}]},
-{k:'phish',r:2,cat:'Erişim',t:'Sahte GitHub giriş maili',d:'"Repo erişiminiz askıya alındı" maili 23 kişiye ulaştı. İkisi linke tıklamış.',e:'gönderen: security@github-alerts.co (sahte alan adı)\ntıklayan: 2 · giriş denemesi: tespit edildi',p:3,i:5,
-ch:[{l:'Oturumları kapat, tokenları yenile',s:'Herkes yeniden giriş yapar.',fx:[-6,0,-3],q:.04,bad:[-100,-3,-4],bm:'Bir token zaten kullanılmıştı.',gm:'Saldırganın girişi engellendi.'},
- {l:'Tıklayanların şifresini değiştir',s:'Hızlı ve sessiz.',fx:[-1,0,0],q:.3,bad:[-300,-12,-8],bm:'Çalınan oturum token\'ı şifre değişikliğinden etkilenmedi.',gm:'Saldırı girişte kaldı.'},
- {l:'Herkese uyarı maili at',s:'Kimse işini bırakmaz.',fx:[0,0,0],q:.45,bad:[-300,-12,-8],bm:'Özel repolar kopyalandı, fidye istendi.',gm:'Başka tıklayan olmadı.'}]}
-];
-const START={cash:1200,trust:72,ops:78};
-let S;
+/* ============ assets: DripBots mascot sprites (full body) ============ */
+const SPR={idle:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACIklEQVR4nGNgGGDASKxCISGp/zD2u3fPiNZHFSAkJPX/18fncIzsGEoBC7EK//74xPD35msGZnVRvOqwOQ5fiLEwUBGALH9x/yyGuISi8X9cjmChtuWwkIIBQiHGxEBFALKcVMDCQAMA8vXRE5cgnBPP6RcCIIAc/MQARmIUUZrt8OUCRmIMuNU0nSwHqNVlEjSfkZCCZzuyKPK9lMc0vHYwEhPsV5YFkGW5TtQGgtHASEywK+QHgLPYziVNDO4xdXA1789PBNOChvlwMZgaUC6Qu/iGYHSw4PM9n4EGw6cLN8Bi0pqOEMnW/XB1T6/vR5WDgdb9DKvmQxx39ulTBmNpabCZ2EKBiYEE8PbtUwZmZjYUi2GWg8Rg8qQAJlJKODExRRRxkKUwx2CTp9gBn6DB/3vmQYYHBQ0Mf//+AmOYrz9O3QPGIAASg8mD1JpdfA8WBwU/xbngKZIvYQCUyKwt9DDYyPJhifnk5wIhIan/sOx37acjhgWEAMgBWuz74dmRZAeghwIsVRMLiPE9CNC0LiCm7chIjOXXFiyF88V9HfCqf7n5AJytlRBN0BGMhCw/UVCLIa5am8Fwu3kGQTFQIZS9eh5eRzAxkAFgFoEsBWFkMbq2iG6TaSnVWkSqSCFALmAklAaQy31s6QEbsJjQjFJfkJ0NhZCyH3JOIAaAcgDVygGYY3h4+RiQwZfPkEoKmzix/UcWYhShW0is+JAAAC1GEwKjEponAAAAAElFTkSuQmCC',
+blink:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACHklEQVR4nGNgGGDASKxCISGp/zD2u3fPiNZHFSAkJPX/18fncIzsGEoBC7EK//74xPD35msGZnVRvOqwOQ5fiLEwUBGALH9x/yyGuISi8X9cjmChtuWwkIIBQiHGxEBFALKcVMDCQAMA8vXRE5cgnBPP6RcCIIAc/MQARmIUUZrt8OUCRmIMuNU0nSwHqNVlEjSfkZCCZzuyKPK9lMc0vHYwEhPsV5YFkGW5TtQGgtHASEywK+QHgLPYziVNDO4xdXA1789PBNOChvlwMZgaUC6Qu/iGYHSw4PM9n4EGw6cLN8Bi0pqOEMnW/XB1T6/vR5WDgdb9DKvmQxx39ulTBmNpabCZ2EKBhYEEALMQZimyxehyxAIWUko4OR13MP3oyk4US2EWwuRJAUz4JGHB/3vmQYYHBQ0Mf//+AmOYhR+n7gFjmCNg8iC1Zhffg8VBwU9xLniKFLwwAEpk1hZ6GGxk+bDEfPJzgZCQ1H9Y9rv20xHDAkIA5AAt9v3w7EiyA9BDAZaqiQXE+B4EaFoXENN2ZCTG8msLlsL54r4OeNW/3HwAztZKiCboCEZClp8oqMUQV63NYLjdPIOgGKgQyl49D68jmBjIADCLQJaCMLIYXVtEt8m0lGotIlWkECAXMBJKA8jFLbb0gA1YTGhGKabJzoZCSNkPOScQA0A5gGrlAMwxPLx8DMjgy2dIJYVNnNj+IwsxitAtJFZ8SAAAHm4O9jmthzYAAAAASUVORK5CYII=',
+happy:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACIklEQVR4nGNgGGDASKxCISGp/zD2u3fPiNZHFSAkJPX/18fncIzsGEoBC7EK//74xPD35msGZnVRvOqwOQ5fiLEwUBGALH9x/yyGuISi8X9cjmChtuWwkIIBQiHGxEBFALKcVMDCQAMA8vXRE5cgnBPP6RcCIIAc/MQARmIUUZrt8OUCRmIMuNU0nSwHqNVlEjSfkZCCZzuyKPK9lMc0vHYwEhPsV5YFkGW5TtQGgtHASEywK+QHgLPYziVNDO4xdXA1789PBNOChvlwMZgaUC6Qu/iGYHSw4PM9n4EGw6cLN8Bi0pqOEMnW/XB1T6/vR5WDgdb9DKvmQxx39ulTBmNpabCZ2EKBiYEEALKQmZkNxWKY5ehyxAImUko4OR13hkdXdoJpmKUwC9HlqOKAT9Dg/z3zIMODggaGv39/gX0MokHg49Q9YAx2JJIcSK3ZxfdgcVDwU5wLnmIJVlAis7bQw2Ajy4cl5pOfC4SEpP7Dst+1n44YFhACIAdose+HZ0eSHYAeCrBUTSwgxvcgQNO6gJi2IyMxll9bsBTOF/d1wKv+5eYDcLZWQjRBRzASsvxEQS2GuGptBsPt5hkExUCFUPbqeXgdwcRABoBZBLIUhJHF6Noiuk2mpVRrEakihQC5gJFQGkAu97GlB2zAYkIzSn1BdjYUQsp+yDmBGADKAVQrB2CO4eHlY0AGXz5DKils4sT2H1mIUYRuIbHiQwIAAL9wGQJO5u7LAAAAAElFTkSuQmCC',
+think:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACG0lEQVR4nGNgGGDASKxCISGp/zD2u3fPiNZHFSAkJPX/18fncIzsGEoBC7EK//74xPD35msGZnVRvOqwOQ5fiLEwUBGALH9x/yyGuISi8X9cjmChtuWwkIIBQiHGxEBFALKcVMDCQAMA8vXRE5cgnBPP6RcCIIAc/MQARmIUUZrt8OUCRmIMuNU0nSwHqNVlEjSfkZCCZzuyKPK9lMc0vHYwEhPsV5YFkGW5TtQGgtHASEywK+QHgLPYziVNDO4xdXA1789PBNOChvlwMZgaUC6Qu/iGYHSw4PM9n4EGw6cLN8Bi0pqOEMnW/XB1T6/vR5WDgdb9DKvmQxx39ulTBmNpabCZ2EKBiYEEALKQmZmN4e3bp3CLYZajyxELmMgp4cTEFOGWwkIBXY4qJeEnaPD/nnmQ4UFBA0ZQf5y6B85GlgOpZbj4nuEFAwM4+CnOBU/RfAkCoERmbaGHwUaWD0vMJz8XCAlJ/Ydlv2s/HTEsIARADtBi3w/PjiQ7AD0UYKmaWECM70GApnUBMW1HRmIsv7ZgKZwv7uuAV/3LzQfgbK2EaIKOYCRk+YmCWgxx1doMhtvNMwiKgQqh7NXz8DqCiYEMALMIZCkII4vRtUV0m0xLqdYiUkUKAXIBI6E0gFzhYEsP2IDFhGaUiorsbCiElP2QcwIxAJQDqFYOwBzDw8vHgAy+fIZUUtjEie0/shCjCN1CYsWHBAAAWOcFpKENP7kAAAAASUVORK5CYII=',
+scout:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACAUlEQVR4nGNgGOmAEZeEkJDUf2T+u3fPcKqlRD8jLs0Xrh1CETPQsiPaEaToZ8JmAEghSAM3Jy8DpQBkBj7HM+HT/PX7ZwaOWy/hjkIPVmwApAZmGUgvyAx8gJGYoAQZ9ENNHCwmJ6GCV8+jF3fAjoTpIRR1TPgMg0UFuqPwOZjUdMPCQASA+YQYR8DUoSdCihyw4uIFhorlk4gyEFkPMYCRkAKnvkqCCQ8f2FfUzkiRA6zy0yhyAAzcWLyF5MIMHt9ycmr/QakbRAuLSMPZ6HwQjcwnJtsSBCBD3n58iWI4DOPjr92wjigHMDEQCUCp+/+//2AaltLPXzmIV54YwESsQlC2evv2KQMzMxvWLEZIniIHfIUWp2JiinjVEZInuxyAgbOX9zAgA7ZpO8H0ryx3rPJUjQJ0cPrEJbDFIAxikwuYiFGEzQJTCz2sbFIBIzGKQNlp9rwpJBmcmpRDVMHDSKwDGMgAVHGAkJDUf/SKaG7fDIaz67agiBkH+TAkF2WgiHVE5lFWHQsJSf03qIln2HH1LAMxAF2dRqwPqA6At5ComguoBZgYBhiwEFLwdOdpMC3tbkqSwTB9FDtg98IZYBpcydTEE2XohZaF8PqAUMXESEr2AyUqYhsfyABfImQkykSoY3h4+VDEvnz+BKaxiRPb+mEh1gHIFhIrPiQAANZBKxyu0W5+AAAAAElFTkSuQmCC'};
+/* ============ helpers ============ */
 const $=id=>document.getElementById(id);
-const usd=v=>(v<0?'-':'')+'$'+(Math.abs(v)>=1000?(Math.abs(v)/1000).toLocaleString('tr-TR',{maximumFractionDigits:2})+'M':Math.round(Math.abs(v)).toLocaleString('tr-TR')+'K');
-const risk=s=>Math.max(0,Math.min(100,Math.round(100-(Math.max(0,Math.min(s.cash/1500,1))*40+s.trust*.3+s.ops*.3))));
-const lvl=r=>r<30?['Düşük','var(--grn)']:r<55?['Orta','var(--amb)']:['Yüksek','var(--red)'];
-const ev=k=>EV.find(e=>e.k===k);
-const cur=()=>S&&S.wk<S.deck.length?ev(S.deck[S.wk]):null;
-function newGame(){return{...START,deck:EV.map(e=>e.k).sort(()=>Math.random()-.5).slice(0,6),wk:0,done:[],res:null}}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tl=(v,d=1)=>{const a=Math.abs(v),s=v<0?'−':'';return a>=1e9?s+'₺'+(a/1e9).toLocaleString('tr-TR',{maximumFractionDigits:2})+' mr':a>=1e6?s+'₺'+(a/1e6).toLocaleString('tr-TR',{maximumFractionDigits:d})+'M':s+'₺'+Math.round(a/1e3).toLocaleString('tr-TR')+'K'};
+const pct=(v,d=0)=>'%'+(v*100).toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const num=v=>{if(typeof v==='number')return v;let s=String(v??'').trim().replace(/[₺%\s]/g,'');if(!s)return 0;if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,'');else s=s.replace(',','.');const n=parseFloat(s);return isFinite(n)?n:0};
+const fmtIn=v=>typeof v==='number'?v.toLocaleString('tr-TR',{maximumFractionDigits:2}):esc(v);
+const AYLAR=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 
-/* ---------- UI ---------- */
-const bar=(v,c)=>`<div class="bar"><i style="width:${Math.max(0,Math.min(100,v))}%;background:${c}"></i></div>`;
-function stats(){const r=risk(S),L=lvl(r);
- $('stats').innerHTML=`<div class="st"><small>Bütçe</small><b>${usd(S.cash)}</b>${bar(S.cash/15,'var(--ink)')}</div><div class="st"><small>Güven</small><b>%${S.trust}</b>${bar(S.trust,'var(--ink)')}</div><div class="st"><small>Ekip hızı</small><b>%${S.ops}</b>${bar(S.ops,'var(--ink)')}</div><div class="st"><small>Risk · ${L[0]}</small><b style="color:${L[1]}">${r}</b>${bar(r,L[1])}</div>`;
- const ok=S.done.filter(d=>d.ok).length,bad=S.done.length-ok;$('cOk').textContent=ok;$('cBad').textContent=bad;$('cOpen').textContent=cur()&&!S.res?1:0}
-function zone(p,i){const z=p*i;return z>=15?'color-mix(in srgb,var(--red) 40%,#18171c)':z>=8?'color-mix(in srgb,var(--amb) 28%,#18171c)':'color-mix(in srgb,var(--grn) 18%,#18171c)'}
-function grid(){const c=cur();let h='';
- for(let p=5;p>=1;p--){h+=`<div class="ax">${p}</div>`;for(let i=1;i<=5;i++){let d=S.done.filter(x=>ev(x.k).p===p&&ev(x.k).i===i).map(x=>`<i style="background:${RAB[ev(x.k).r].c}" title="${ev(x.k).t}"></i>`).join('');if(c&&!S.res&&c.p===p&&c.i===i)d+='<i class="now" title="Şu anki bulgu"></i>';h+=`<div class="cell" style="background:${zone(p,i)}">${d}</div>`}}
- $('grid').innerHTML=h+'<div></div>'+[1,2,3,4,5].map(i=>`<div class="ax">${i}</div>`).join('');
- $('log').innerHTML=S.done.map(d=>`<li><span>${ev(d.k).t}</span><span style="color:${d.ok?'var(--grn)':'var(--red)'}">${d.ok?'atlatıldı':'zarar'}</span></li>`).join('')}
-if(innerHeight<860)document.querySelector('.mx').open=false;
-function chips(){const c=cur(),a=c&&!S.res?c.r:-1;
- $('chips').innerHTML=RAB.map((R,i)=>`<div class="chip ${i===a?'act':''}"><i style="background:${R.c}"></i><div>${R.n}<small>${i===a?'Bulgu!':S.res&&c&&c.r===i?'Raporluyor':'Hazır'}</small></div></div>`).join('')}
-function card(){
- const e=cur();
- if(!e)return end();
- const R=RAB[e.r],z=e.p*e.i;
- let h=`<div class="who"><div class="av" style="background:${R.c}"></div><div><small>${R.r}</small><strong>${R.n}</strong></div><span class="wk">Hafta ${S.wk+1}/${S.deck.length}</span></div>
- <h2>${e.t}</h2><p class="d">${e.d}</p><div class="ev">${e.e}</div>
- <div class="ana"><span class="tg">Olasılık ${e.p}/5</span><span class="tg">Etki ${e.i}/5</span><span class="tg ${z>=15?'hot':''}">Risk ${z}/25</span><span class="tg">${e.cat}</span></div>`;
- if(!S.res)h+='<div class="ch">'+e.ch.map((c,j)=>{const x=Math.round(c.q*-c.bad[0]);return `<button class="opt" data-j="${j}" type="button"><b>${c.l}</b><span>${c.s}</span><em><span>Kötü sonuç %${Math.round(c.q*100)}</span><span>Beklenen kayıp ${x?usd(x):'yok'}</span></em></button>`}).join('')+'</div>';
- else h+=`<div class="res ${S.res.ok?'good':'bad'}"><p><b>${S.res.ok?'Atlatıldı.':'Zarar.'}</b> ${S.res.m}</p><p style="color:var(--mute);font-size:12.5px">${R.n}: ${S.res.tip}</p><button class="pbtn" id="next" type="button">${S.wk+1<S.deck.length?'Sonraki hafta':'Raporu gör'}</button></div>`;
- $('card').innerHTML=h}
-function choose(j){const e=cur(),c=e.ch[j],bad=Math.random()<c.q,fx=c.fx.map((v,k)=>v+(bad?c.bad[k]:0));
- S.cash+=fx[0];S.trust=Math.max(0,Math.min(100,S.trust+fx[1]));S.ops=Math.max(0,Math.min(100,S.ops+fx[2]));
- const cost=x=>x.q*-x.bad[0]-x.fx[0],best=e.ch.reduce((a,x)=>cost(x)<cost(a)?x:a);
- S.res={ok:!bad,m:bad?c.bm:c.gm,tip:best===c?'Beklenen kayıp açısından en mantıklı seçenek buydu.':'Beklenen kayıp açısından en düşük seçenek: “'+best.l+'”.'};
- S.done.push({k:e.k,j,ok:!bad});render();if(W)W.react(e.r,!bad)}
-function end(){const r=risk(S),L=lvl(r),lost=S.done.filter(d=>!d.ok).length,worst=S.done.map(d=>ev(d.k)).sort((a,b)=>b.p*b.i-a.p*a.i)[0];
- $('card').innerHTML=`<div class="who"><div class="av" style="background:${RAB[5].c}"></div><div><small>Yönetim</small><strong>Sabah Özeti</strong></div><span class="wk">Tatbikat bitti</span></div>
- <h2>Risk profilin: ${L[0]}</h2><p class="d">Altı haftada ${S.done.length-lost} bulguyu zararsız kapattın, ${lost} bulgu zarar bıraktı. Bütçe ${usd(START.cash)} → ${usd(S.cash)}, güven %${START.trust} → %${S.trust}.</p>
- <div class="ana"><span class="tg ${r>=55?'hot':''}">Risk ${r}/100</span><span class="tg">En kritik: ${worst?worst.t:'-'}</span></div>
- <p class="d">Öncelik: risk puanı 15 ve üstü bulgular için bu hafta sorumlu ve son tarih belirle. Gerçek şirketinde senaryolar kendi repo ve dokümanlarından üretilir.</p>
- <button class="pbtn" id="again" type="button">Yeni tatbikat</button>`}
-function render(){stats();grid();chips();card();try{localStorage.setItem('df-risk3d',JSON.stringify(S))}catch(e){}if(W)W.focusRoom(cur()&&!S.res?cur().r:-1)}
-$('card').addEventListener('click',x=>{const o=x.target.closest('.opt');if(o&&!S.res)return choose(+o.dataset.j);if(x.target.id==='next'){S.wk++;S.res=null;render()}if(x.target.id==='again'){S=newGame();render()}});
-$('tNew').onclick=()=>{S=newGame();render()};
-$('agents').innerHTML=RAB.map(R=>`<div class="box ag"><div class="av" style="background:${R.c}"></div><div><small>${R.r}</small><h3>${R.n}</h3><p>${R.d}</p></div></div>`).join('');
-$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText('npx dripfore scan github.com/acme/payments-api');b.textContent='Kopyalandı'}catch(e){b.textContent='Kopyalanamadı'}setTimeout(()=>b.textContent='Kopyala',1500)};
-const zones=['Europe/Istanbul','Europe/London','America/Los_Angeles'];
-const tick=()=>zones.forEach((z,i)=>{$('c'+i).textContent=new Date().toLocaleTimeString('tr-TR',{timeZone:z,hour:'2-digit',minute:'2-digit'})});tick();setInterval(tick,20000);
+/* ============ sample company (fictional) + real macro ============ */
+const SAMPLE={
+ ad:'Kuzey Tekstil A.Ş.',
+ ayarlar:{nakit:22e6,kredi_bakiye:25e6,kredi_marj:10,anapara_ay:1e6,maas_artisi_ocak:25,fiyat_gecisi:40,kur_beklenti_ay:1.5,kur_oynaklik:2.5,eurtry:55.5,usdtry:51.05,tufe_ay:1.11,politika_faizi:36,personel_ay:6.8e6,dpo_gun:45},
+ aylik:[['2025-12',29.8e6,18.6e6,10.2e6],['2026-01',27.9e6,17.5e6,10.9e6],['2026-02',29.4e6,18.3e6,10.9e6],['2026-03',33.6e6,20.6e6,11.0e6],['2026-04',35.1e6,21.5e6,11.1e6],['2026-05',33.2e6,20.7e6,11.2e6],['2026-06',32.8e6,20.4e6,11.4e6],['2026-07',31.9e6,19.9e6,11.6e6],['2026-08',33.5e6,20.9e6,11.8e6],['2026-09',38.4e6,23.6e6,12.0e6],['2026-10',40.2e6,24.8e6,12.3e6],['2026-11',39.1e6,24.3e6,12.6e6]].map(([ay,gelir,smm,gider])=>({ay,gelir,smm,gider})),
+ musteriler:[['Atlas Perakende',126e6,'TRY',90,0,0],['Nordmode GmbH',57e6,'EUR',60,0,0],['Ege Giyim',36e6,'TRY',75,4.2e6,95],['Marmara Moda',28e6,'TRY',60,1.3e6,40],['Lindqvist AB',22e6,'EUR',45,0,0],['Anadolu Mağazaları',19e6,'TRY',60,0,0],['Başak Giyim',17e6,'TRY',60,2.1e6,70],['Diğer 46 müşteri',100e6,'TRY',45,0.9e6,35]].map(([ad,yillik,pb,vade,geciken,gecikme_gun])=>({ad,yillik,pb,vade,geciken,gecikme_gun})),
+ tedarikciler:[['Karadeniz İplik',78e6,'TRY','Türkiye','Var'],['Lombardi Filati',61e6,'EUR','İtalya','Yok'],['Boyatek Kimya',34e6,'TRY','Türkiye','Var'],['Zhejiang Dye Co.',29e6,'USD','Çin','Yok'],['Diğer 21 tedarikçi',49e6,'TRY','Türkiye','Var']].map(([ad,yillik,pb,ulke,alternatif])=>({ad,yillik,pb,ulke,alternatif})),
+ personel:[['Üretim Planlama Müdürü',210e3,5,'Yok'],['İhracat Satış Sorumlusu',180e3,5,'Yok'],['Finans Müdürü',230e3,4,'Var'],['Bakım Şefi',150e3,4,'Yok'],['BT Sorumlusu',160e3,4,'Yok']].map(([rol,maas,kritiklik,yedek])=>({rol,maas,kritiklik,yedek})),
+ bt:{iki_asamali_yuzde:55,yedek_test_ay:14,sizma_testi_ay:99,edr_yuzde:70}
+};
+const MACRO=[
+ ['TCMB politika faizi','%36','22 Ekim 2026 PPK kararı (bir hafta vadeli repo)','https://www.tcmb.gov.tr/wps/wcm/connect/tr/tcmb+tr/main+menu/duyurular/basin/2026/duy2026-45'],
+ ['TÜFE, Kasım 2026','aylık %1,11 · yıllık %30,08','TÜİK, 3 Aralık 2026','https://www.forbes.com.tr/ekonomi/kasim-ayi-enflasyonu-yuzde-1-11-yillik-enflasyon-yuzde-30-08-oldu'],
+ ['EUR/TRY','55,5','Serbest piyasa, 8 Aralık 2026','https://www.ekonomist.com.tr/doviz/dolar-ve-euro-bugun-ne-kadar-8-aralik-2026-guncel-doviz-kurlari-81702'],
+ ['USD/TRY','51,05','Serbest piyasa, 8 Aralık 2026','https://www.ekonomist.com.tr/doviz/dolar-ve-euro-bugun-ne-kadar-8-aralik-2026-guncel-doviz-kurlari-81702']];
 
-/* ---------- 3D office ---------- */
-let W=null;
-function build3D(){
- if(!window.THREE){$('loading').textContent='3D ofis yüklenemedi; oyun panelden oynanabilir.';return null}
- const T=THREE,cv=$('gl'),box=cv.parentElement;
- const ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
- ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
- ren.outputEncoding=T.sRGBEncoding;
- const sc=new T.Scene();
- const cam=new T.OrthographicCamera(-1,1,1,-1,-200,400);
- const ISO=new T.Vector3(34,30,34),TOP=new T.Vector3(0.01,60,0.01);
- cam.position.copy(ISO);
- const ctl=new T.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.enablePan=true;ctl.minZoom=.6;ctl.maxZoom=3;ctl.maxPolarAngle=1.25;ctl.target.set(0,0,0);
- sc.add(new T.HemisphereLight(0xcfd8ff,0x2a2530,.75));
- const sun=new T.DirectionalLight(0xfff1dd,.95);sun.position.set(18,30,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
- Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:90});sun.shadow.bias=-.0008;sc.add(sun);
- /* stars */
- {const g=new T.BufferGeometry(),n=900,a=new Float32Array(n*3);let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;
-  for(let i=0;i<n;i++){const th=r()*6.283,ph=Math.acos(2*r()-1),R=90+r()*40;a[i*3]=R*Math.sin(ph)*Math.cos(th);a[i*3+1]=R*Math.cos(ph)-20;a[i*3+2]=R*Math.sin(ph)*Math.sin(th)}
-  g.setAttribute('position',new T.BufferAttribute(a,3));sc.add(new T.Points(g,new T.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,transparent:true,opacity:.75})))}
- const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:.05},o));
- const mats={slab:M(0x3b3e48),slabSide:M(0x2c2e36),wood:M(0x6d5a4b),wood2:M(0x5c4a3d),wall:M(0x4a4d58),pillar:M(0x2f313a),cap:M(0xc9b48a,{roughness:.6}),glass:new T.MeshStandardMaterial({color:0x9fb8d6,transparent:true,opacity:.18,roughness:.1,metalness:.2}),dark:M(0x232229),screen:M(0x1b2b3a,{emissive:0x3d8bd6,emissiveIntensity:.7}),pot:M(0x7a5644),leaf:M(0x3f7a4a),shade:M(0xf3e3c0,{emissive:0xffd890,emissiveIntensity:.6}),book:[M(0x8a3b36),M(0x2f5a7a),M(0xc9a54a),M(0x4b6b4a),M(0x6b4a7a)],sofa:M(0x58626e),metal:M(0x8d939c,{metalness:.6,roughness:.4}),led:M(0x0f1a12,{emissive:0x4fcf8b,emissiveIntensity:1})};
- const add=(geo,mat,x,y,z,par,cast=true)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;par.add(m);return m};
- const B=(w,h,d)=>new T.BoxGeometry(w,h,d);
- /* floor tile texture */
- const tc=document.createElement('canvas');tc.width=tc.height=256;{const c=tc.getContext('2d');c.fillStyle='#6d5a4b';c.fillRect(0,0,256,256);c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=3;for(let i=0;i<=4;i++){c.beginPath();c.moveTo(i*64,0);c.lineTo(i*64,256);c.stroke();c.beginPath();c.moveTo(0,i*64);c.lineTo(256,i*64);c.stroke()}c.fillStyle='rgba(255,255,255,.04)';for(let i=0;i<16;i++)if(i%3===0)c.fillRect((i%4)*64,Math.floor(i/4)*64,64,64)}
- const ftex=new T.CanvasTexture(tc);ftex.wrapS=ftex.wrapT=T.RepeatWrapping;ftex.repeat.set(2,2);ftex.encoding=T.sRGBEncoding;
- const floorMat=M(0xffffff,{map:ftex});
- const SZ=8,GAP=3,POS=[[-1,-.5],[0,-.5],[1,-.5],[-1,.5],[0,.5],[1,.5]].map(([x,z])=>[x*(SZ+GAP),z*(SZ+GAP)]);
- const rooms=[],rabbits=[];
- function desk(g,x,z,rot){const d=new T.Group();d.position.set(x,0,z);d.rotation.y=rot;g.add(d);
-  add(B(2.2,.12,1),mats.wood2,0,.8,0,d);[[-1,-.4],[1,-.4],[-1,.4],[1,.4]].forEach(([a,b])=>add(B(.1,.8,.1),mats.dark,a,.4,b,d));
-  add(B(.9,.55,.06),mats.dark,-.4,1.18,-.3,d);add(B(.82,.47,.02),mats.screen,-.4,1.18,-.26,d,false);
-  add(B(.7,.45,.06),mats.dark,.55,1.12,-.3,d);add(B(.62,.37,.02),mats.screen,.55,1.12,-.26,d,false);
-  add(B(.6,.08,.6),mats.dark,0,.5,.95,d);add(B(.6,.6,.08),mats.dark,0,.8,1.22,d);return d}
- function plant(g,x,z,s=1){add(new T.CylinderGeometry(.28*s,.22*s,.5*s,10),mats.pot,x,.25*s+.15,z,g);const l=add(new T.IcosahedronGeometry(.55*s,0),mats.leaf,x,.95*s+.15,z,g);l.rotation.set(.3,.5,0)}
- function lamp(g,x,z){add(new T.CylinderGeometry(.04,.04,1.6,6),mats.dark,x,.95,z,g);add(new T.CylinderGeometry(.2,.38,.38,12,1,true),mats.shade,x,1.85,z,g,false);const pl=new T.PointLight(0xffd48a,.6,6);pl.position.set(x,1.7,z);g.add(pl)}
- function shelf(g,x,z,rot){const s=new T.Group();s.position.set(x,0,z);s.rotation.y=rot;g.add(s);add(B(1.8,2.2,.5),mats.wood2,0,1.25,0,s);
-  for(let r=0;r<3;r++)for(let i=0;i<6;i++)add(B(.2,.45,.38),mats.book[(r*7+i)%5],-.65+i*.26,.55+r*.68,.08,s,false)}
- function rack(g,x,z,rot){const s=new T.Group();s.position.set(x,0,z);s.rotation.y=rot;g.add(s);add(B(.9,2.2,.8),mats.dark,0,1.25,0,s);for(let i=0;i<6;i++)add(B(.7,.06,.02),mats.led,0,.5+i*.3,.41,s,false)}
- function sofa(g,x,z,rot){const s=new T.Group();s.position.set(x,0,z);s.rotation.y=rot;g.add(s);add(B(2,.4,.8),mats.sofa,0,.45,0,s);add(B(2,.5,.2),mats.sofa,0,.85,-.3,s);add(B(.2,.3,.8),mats.sofa,-.9,.75,0,s);add(B(.2,.3,.8),mats.sofa,.9,.75,0,s)}
- function safe(g,x,z){add(B(1.1,1.3,1),mats.metal,x,.8,z,g);const w=add(new T.CylinderGeometry(.22,.22,.06,16),mats.dark,x,.9,z+.52,g);w.rotation.x=Math.PI/2}
- function table(g,x,z){add(new T.CylinderGeometry(1.5,1.5,.12,24),mats.wood2,x,.8,z,g);add(new T.CylinderGeometry(.2,.3,.75,10),mats.dark,x,.4,z,g);for(let i=0;i<6;i++){const a=i/6*6.283;add(B(.5,.5,.5),mats.sofa,x+Math.cos(a)*2,.4,z+Math.sin(a)*2,g)}}
- function rabbit(col){const g=new T.Group(),m=M(col,{roughness:.7}),pink=M(0xffb3ae),blk=M(0x111111,{roughness:.3});
-  const body=add(new T.SphereGeometry(.42,16,12),m,0,.5,0,g);body.scale.set(1,1.15,.95);
-  add(new T.SphereGeometry(.34,16,12),m,0,1.12,.05,g);
-  [-.13,.13].forEach(x=>{const e=add(new T.SphereGeometry(.09,10,8),m,x,1.62,0,g);e.scale.set(.9,3.1,.7);const p=add(new T.SphereGeometry(.05,8,6),pink,x,1.62,.045,g,false);p.scale.set(.9,3.1,.5)});
-  [-.12,.12].forEach(x=>add(new T.SphereGeometry(.045,8,6),blk,x,1.17,.34,g,false));
-  add(new T.SphereGeometry(.04,8,6),pink,0,1.08,.38,g,false);
-  add(new T.SphereGeometry(.13,10,8),M(0xffffff),0,.38,-.42,g);
-  return g}
- POS.forEach(([x,z],i)=>{const g=new T.Group();g.position.set(x,0,z);sc.add(g);
-  add(B(SZ+.8,.8,SZ+.8),mats.slabSide,0,-.55,0,g);
-  add(B(SZ,.2,SZ),floorMat,0,-.05,0,g);
-  const rug=add(B(SZ*.55,.04,SZ*.5),M(RAB[i].rug),0,.07,.3,g,false);
-  const h=1.5;
-  add(B(SZ,h,.2),mats.wall,0,h/2,-SZ/2+.1,g);add(B(.2,h,SZ),mats.wall,-SZ/2+.1,h/2,0,g);
-  for(let k=-1;k<=1;k+=2){add(B(2,.9,.05),mats.glass,k*1.8,h+.45,-SZ/2+.1,g,false);add(B(.05,.9,2),mats.glass,-SZ/2+.1,h+.45,k*1.8,g,false)}
-  add(B(SZ,.12,.12),mats.dark,0,.45,SZ/2-.1,g);add(B(.12,.12,SZ),mats.dark,SZ/2-.1,.45,0,g);
-  for(let k=-3;k<=3;k+=2){add(B(.08,.45,.08),mats.dark,k,.22,SZ/2-.1,g);add(B(.08,.45,.08),mats.dark,SZ/2-.1,.22,k,g)}
-  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const ph=(a<0||b<0)?2.1:1.1;add(B(.7,ph,.7),mats.pillar,a*(SZ/2-.2),ph/2,b*(SZ/2-.2),g);add(B(.76,.12,.76),mats.cap,a*(SZ/2-.2),ph+.06,b*(SZ/2-.2),g)});
-  const k=i;
-  if(k===5){table(g,0,.4);plant(g,-2.6,-2.6,1.2);plant(g,2.6,-2.6);lamp(g,-2.9,2.4)}
-  else{desk(g,-.6,-1.6,0);
-   if(k===0){safe(g,2.4,-2.6);plant(g,-2.8,2.6);lamp(g,2.8,2.4)}
-   if(k===1){shelf(g,2.3,-3.2,0);shelf(g,-3.2,1,Math.PI/2);plant(g,2.8,2.6)}
-   if(k===2){rack(g,2.6,-2.9,0);sofa(g,1.2,2.6,Math.PI);plant(g,-2.8,2.7)}
-   if(k===3){rack(g,2,-2.9,0);rack(g,3,-2.9,0);rack(g,-3.1,.8,Math.PI/2);lamp(g,2.7,2.5)}
-   if(k===4){shelf(g,2.3,-3.2,0);shelf(g,-3.2,-.4,Math.PI/2);shelf(g,-3.2,1.6,Math.PI/2);plant(g,2.8,2.6)}}
-  const rb=rabbit(RAB[i].c);const rp=k===5?[0,0,-1.7]:[-.6,0,-.3];rb.position.set(rp[0],0,rp[2]);if(k!==5)rb.rotation.y=Math.PI;g.add(rb);
-  const glow=new T.PointLight(0xff4a44,0,9);glow.position.set(0,2.5,0);g.add(glow);
-  rooms.push({g,rug,glow});rabbits.push({m:rb,base:rb.position.clone(),hop:0,ok:null});
- });
- /* corridors */
- const cor=(x,z,w,d)=>{add(B(w,.3,d),mats.slab,x,-.15,z,sc);add(B(w,.06,d*.6),floorMat,x,.02,z,sc,false)};
- [-1,1].forEach(c=>[-.5,.5].forEach(r=>cor(c*(SZ+GAP)/2,r*(SZ+GAP),GAP+.4,2)));
- [-1,0,1].forEach(c=>cor(c*(SZ+GAP),0,2,GAP+.4));
- /* labels */
- const tagBox=$('tags');tagBox.innerHTML=RAB.map((R,i)=>`<div class="tag3d" id="tg${i}">${R.n}</div>`).join('');
- const tags=RAB.map((_,i)=>$('tg'+i));
- let view='3d',active=-1,goal=null;
- function size(){const w=box.clientWidth,h=box.clientHeight;ren.setSize(w,h,false);const a=w/h,V=w<700?20:17.5,side=w>900?210:0,s=side*(2*V*a/w);cam.left=-V*a+s;cam.right=V*a+s;cam.top=V;cam.bottom=-V;cam.updateProjectionMatrix()}
- const ro=new ResizeObserver(size);ro.observe(box);size();
- function setView(v){view=v;goal={pos:(v==='3d'?ISO:TOP).clone(),tgt:new T.Vector3(0,0,0)};$('v3').classList.toggle('on',v==='3d');$('v2').classList.toggle('on',v==='2d')}
- $('v3').onclick=()=>setView('3d');$('v2').onclick=()=>setView('2d');
- $('tReset').onclick=()=>{cam.zoom=1;cam.updateProjectionMatrix();setView(view)};
- $('tFocus').onclick=()=>{if(active<0)return;const [x,z]=POS[active];const off=(view==='3d'?ISO:TOP).clone().multiplyScalar(.6);goal={pos:new T.Vector3(x,0,z).add(off),tgt:new T.Vector3(x,0,z),zoom:1.9}};
- $('tBrief').onclick=()=>{goal={pos:new T.Vector3(POS[5][0],0,POS[5][1]).add(ISO.clone().multiplyScalar(.6)),tgt:new T.Vector3(POS[5][0],0,POS[5][1]),zoom:1.9};hopAll()};
- function hopAll(){rabbits.forEach((r,i)=>r.hop=.6+i*.05)}
- const clock=new T.Clock(),v=new T.Vector3();
- function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime(),dt=Math.min(clock.getDelta(),.05);
-  if(goal){cam.position.lerp(goal.pos,.08);ctl.target.lerp(goal.tgt,.08);if(goal.zoom){cam.zoom+=(goal.zoom-cam.zoom)*.08;cam.updateProjectionMatrix()}if(cam.position.distanceTo(goal.pos)<.05){goal=null}}
-  ctl.update();
-  rabbits.forEach((r,i)=>{const on=i===active;let y=Math.abs(Math.sin(t*(on?6:1.6)+i))*(on?.35:.04);if(r.hop>0){r.hop-=.016;y=Math.max(y,Math.sin(r.hop*10)*.4)}r.m.position.y=Math.max(0,y);r.m.rotation.z=on?Math.sin(t*8)*.08:0;
-   const g=rooms[i];g.glow.intensity=on?1.4+Math.sin(t*5)*.6:0;g.rug.material.emissive=g.rug.material.emissive||new T.Color();g.rug.material.emissive.setHex(on?0x3a0e0c:0x000000);
-   v.set(0,2.4,0);r.m.localToWorld(v);v.project(cam);const el=tags[i];const W2=box.clientWidth,H2=box.clientHeight;el.style.left=((v.x+1)/2*W2)+'px';el.style.top=((1-v.y)/2*H2)+'px';el.classList.toggle('act',on)});
-  ren.render(sc,cam)}
- loop();$('loading').remove();
- return{focusRoom(i){active=i;},react(i,ok){rabbits[i].hop=ok?.6:.3},hopAll}
+/* ============ agents, mitigations ============ */
+const AG=[{n:'Fatura Bekçisi',d:'Finans',shirt:['#f3d995','#e6b86a','#b08d5b']},{n:'Kur Bekçisi',d:'Finans',shirt:['#f6e2a8','#d9a441','#9c7430']},{n:'Müşteri Tavşanı',d:'Satış',shirt:['#a6f2da','#4cd9a4','#2f8f6c']},{n:'Tedarik Tavşanı',d:'Operasyon',shirt:['#ffd0a0','#f0954a','#b0612a']},{n:'İK Tavşanı',d:'Operasyon',shirt:['#e8b2bf','#da8297','#a7677c']},{n:'Siber Tavşan',d:'BT',shirt:['#bbceff','#6f8ff2','#3d55b0']},{n:'Sabah Özeti',d:'Yönetici',scout:true}];
+const MIT=[
+ {id:'hedge',t:'Döviz maliyetinin %50\'sini vadeli sözleşmeyle sabitle',s:'Banka maliyeti: korunan tutarın %1,8\'i',ag:1},
+ {id:'faktoring',t:'Alacak sigortası / faktoring',s:'Maliyet: cironun %0,6\'sı; batık alacak kaybı %80 azalır',ag:0},
+ {id:'yedektedarik',t:'Tek kaynaklı tedarikçilere yedek anlaşma',s:'Maliyet: o tedarikçilerden alımın %3\'ü; kesinti etkisi %70 azalır',ag:3},
+ {id:'devir',t:'Kilit kişiler için yedek ve devir planı',s:'Maliyet: kişi başı yılda bir maaş; ayrılma etkisi %60 azalır',ag:4},
+ {id:'siber',t:'Siber paket: 2FA %100, yedek testi, EDR',s:'Maliyet: ₺1,2M kurulum + ₺80K/ay; olasılık %55, etki %50 azalır',ag:5},
+ {id:'cesitlendir',t:'Müşteri çeşitlendirme (ek satış ekibi)',s:'Maliyet: ₺400K/ay; büyük müşteri kaybı etkisi %30 azalır',ag:2},
+ {id:'limit',t:'₺15M rotatif kredi limiti aç',s:'Maliyet: limitin %1\'i taahhüt ücreti; likidite tamponu',ag:0}];
+const STRESS=[{id:'kur',t:'Kur şoku: EUR ve USD ilk ay +%25'},{id:'talep',t:'Talep −%20 (6 ay)'},{id:'faiz',t:'Kredi faizi +5 puan'}];
+
+/* ============ state ============ */
+let D=JSON.parse(JSON.stringify(SAMPLE));
+let UI={tab:'ozet',sel:-1,mit:{},stress:{},runs:2000};
+let RES=null,BASE=null,REG=[],BOSS={},running=false;
+try{const s=JSON.parse(localStorage.getItem('rb-sim2'));if(s&&s.D&&s.D.aylik)D=s.D;if(s&&s.mit)UI.mit=s.mit;if(s&&s.stress)UI.stress=s.stress}catch(e){}
+const save=()=>{try{localStorage.setItem('rb-sim2',JSON.stringify({D,mit:UI.mit,stress:UI.stress}))}catch(e){}};
+
+/* ============ simulation engine ============ */
+function rng(seed){let s=seed%2147483647||1;return()=>(s=s*16807%2147483647)/2147483647}
+function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185*v)}
+function derive(d){
+ const A=d.ayarlar,h=d.aylik.filter(r=>r.gelir>0);
+ const yil=h.reduce((s,r)=>s+r.gelir,0)||1,n=h.length;
+ const cogsR=h.reduce((s,r)=>s+r.smm,0)/yil;
+ const last3=h.slice(-3).reduce((s,r)=>s+r.gelir,0)/Math.max(1,Math.min(3,n));
+ const g=n>=6?Math.pow((h.slice(-3).reduce((s,r)=>s+r.gelir,0))/(h.slice(0,3).reduce((s,r)=>s+r.gelir,0)),1/(n-3))-1:.02;
+ const avg=yil/n,season={};h.forEach(r=>{const m=+String(r.ay).slice(5,7)-1;if(m>=0)season[m]=1+.5*(r.gelir/avg-1)});
+ const lastM=+String(h[n-1].ay).slice(5,7)-1,lastY=+String(h[n-1].ay).slice(0,4);
+ const custTot=d.musteriler.reduce((s,c)=>s+c.yillik,0)||yil;
+ const expShare=d.musteriler.filter(c=>c.pb!=='TRY').reduce((s,c)=>s+c.yillik,0)/custTot;
+ const supTot=d.tedarikciler.reduce((s,c)=>s+c.yillik,0)||1;
+ const fxCogs=d.tedarikciler.filter(c=>c.pb!=='TRY').reduce((s,c)=>s+c.yillik,0)/supTot;
+ const dso=d.musteriler.reduce((s,c)=>s+c.yillik*c.vade,0)/custTot;
+ return{A,h,yil,cogsR,last3,g:Math.max(-.03,Math.min(.06,g)),season,lastM,lastY,custTot,expShare,fxCogs,dso,opex0:h[n-1].gider,
+  bigC:d.musteriler.filter(c=>c.yillik/custTot>=.08&&!/^diğer/i.test(c.ad)).map(c=>({...c,share:c.yillik/custTot})),
+  overdue:d.musteriler.filter(c=>c.geciken>0).map(c=>({...c,p:c.gecikme_gun>=90?.45:c.gecikme_gun>=60?.25:c.gecikme_gun>=30?.08:.03})),
+  singleS:d.tedarikciler.filter(s=>String(s.alternatif).toLowerCase().startsWith('y')&&s.yillik/supTot>=.1).map(s=>({...s,share:s.yillik/supTot,p:s.ulke==='Türkiye'?.10:.18})),
+  keyP:d.personel.filter(p=>p.kritiklik>=4&&String(p.yedek).toLowerCase().startsWith('y')).map(p=>({...p,p:.15+.03*(p.kritiklik-4)})),
+  cyberP:Math.min(.6,.10*(d.bt.iki_asamali_yuzde<90?1.6:1)*(d.bt.yedek_test_ay>6?1.4:1)*(d.bt.sizma_testi_ay>12?1.3:1)*(d.bt.edr_yuzde<90?1.2:1))}
 }
-function start(d){S=(d&&Array.isArray(d.deck)&&d.deck.every(k=>ev(k)))?d:(()=>{try{const x=JSON.parse(localStorage.getItem('df-risk3d'));return x&&Array.isArray(x.deck)&&x.deck.every(k=>ev(k))?x:null}catch(e){return null}})()||newGame();
- try{W=build3D()}catch(e){console.error(e);$('loading').textContent='3D ofis bu cihazda açılamadı; oyun panelden oynanabilir.'}
- render()}
-window.claude?.hot?.snapshot?.(()=>S);
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-document.addEventListener('keydown',x=>{if(x.target.closest('input,textarea'))return;if(x.key==='r'||x.key==='R'){S=newGame();render()}if(x.code==='Space'&&!x.target.closest('button,a')){x.preventDefault();if(W)W.hopAll()}});
+const CATS={nakit:{t:'Nakit sıkışması',ag:0},alacak:{t:'Batık alacak',ag:0},kur:{t:'Kur ve faiz baskısı',ag:1},musteri:{t:'Büyük müşteri kaybı',ag:2},talep:{t:'Talep daralması',ag:2},tedarik:{t:'Tedarik kesintisi',ag:3},kisi:{t:'Kilit kişi ayrılığı',ag:4},siber:{t:'Siber olay / fidye',ag:5}};
+function simulate(d,mit,stress,N,seed=7,trace=false){
+ const X=derive(d),A=X.A,r=rng(seed),M=12;
+ const mu=A.kur_beklenti_ay/100,sig=A.kur_oynaklik/100,cpi=A.tufe_ay/100,pt=A.fiyat_gecisi/100;
+ const rate=(A.politika_faizi+A.kredi_marj+(stress.faiz?5:0))/100/12;
+ const lag=X.dso/30,lagF=Math.floor(lag),lagW=lag-lagF;
+ const hedge=mit.hedge?.5:0,limit=mit.limit?15e6:0;
+ const paths=[],loss={},occ={},EV=[],RV=[],FX=[];Object.keys(CATS).forEach(k=>{loss[k]=new Float64Array(N);occ[k]=0});
+ let neg=0,ebitdaSum=0;const minC=new Float64Array(N);
+ const mitCostM=(mit.faktoring?.006*X.yil/12:0)+(mit.yedektedarik?.03*X.singleS.reduce((s,x)=>s+x.yillik,0)/12:0)+(mit.devir?X.keyP.reduce((s,p)=>s+p.maas,0)/12:0)+(mit.siber?80e3:0)+(mit.cesitlendir?400e3:0)+(mit.limit?15e6*.01/12:0);
+ const mitOne=mit.siber?1.2e6:0;
+ for(let k=0;k<N;k++){
+  let fx=1,cash=A.nakit-mitOne,loan=A.kredi_bakiye,cust=1,dem=1,demT=0,supOut=[],cyber=[],keyHit=[],recHist=[],cogsHist=[],eb=0,wentNeg=false;
+  const histRev=X.h.slice(-3).map(x=>x.gelir),histC=X.h.slice(-2).map(x=>x.smm);
+  const lostC=X.bigC.map(()=>false),defd=X.overdue.map(()=>false),leftP=X.keyP.map(()=>false);
+  const path=new Float64Array(M),rv=new Float64Array(M),fxp=new Float64Array(M),ev=[];let mn=cash;
+  for(let t=0;t<M;t++){
+   fx*=Math.exp(mu+sig*gauss(r));if(r()<.025){fx*=1.12;ev.push({t,c:'kur',x:'Kur sıçradı: EUR +%12',amt:0})}if(stress.kur&&t===0)fx*=1.25;
+   const fxRel=fx/Math.pow(1+mu,t+1);
+   X.bigC.forEach((c,i)=>{if(!lostC[i]&&r()<.12/12){lostC[i]=true;cust-=c.share*(mit.cesitlendir?.7:1);occ.musteri++;ev.push({t,c:'musteri',x:`${c.ad} çalışmayı bıraktı`,amt:c.yillik/12})}});
+   if(demT>0)demT--;else{dem=1;if(r()<.15/12){dem=.85;demT=3;occ.talep++;ev.push({t,c:'talep',x:'Siparişler %15 düştü',amt:0})}}
+   const dStress=stress.talep&&t<6?.8:1;
+   X.singleS.forEach(s=>{if(r()<s.p/12){supOut.push({t0:t,len:r()<.5?1:2,h:.35*Math.min(1,s.share*2.5)*(mit.yedektedarik?.3:1)});occ.tedarik++;ev.push({t,c:'tedarik',x:`${s.ad} sevkiyatı durdu`,amt:0})}});
+   const cp=X.cyberP*(mit.siber?.45:1);if(r()<cp/12){cyber.push({t0:t,h:.35*(mit.siber?.5:1)});const c=2.5e6*(mit.siber?.5:1);cash-=c;loss.siber[k]+=c;occ.siber++;ev.push({t,c:'siber',x:'Fidye saldırısı: sistemler kapalı',amt:c})}
+   X.keyP.forEach((p,pi)=>{if(!leftP[pi]&&r()<p.p/12){leftP[pi]=true;keyHit.push({t0:t,h:.03*(p.kritiklik-3)*(mit.devir?.4:1)});const c=p.maas*4*(mit.devir?.4:1);cash-=c;loss.kisi[k]+=c;occ.kisi++;ev.push({t,c:'kisi',x:`${p.rol} istifa etti`,amt:c})}});
+   let so=0;supOut.forEach(o=>{if(t>=o.t0&&t<o.t0+o.len)so=Math.max(so,o.h)});
+   let cy=0;cyber.forEach(o=>{if(t===o.t0)cy=Math.max(cy,o.h)});
+   let kh=0;keyHit.forEach(o=>{if(t>=o.t0&&t<o.t0+3)kh+=o.h});
+   const m=(X.lastM+1+t)%12,sea=X.season[m]||1;
+   const B=X.last3*Math.pow(1+X.g,t+1)*sea;
+   const Vfull=dem*dStress,V=Vfull*cust*(1-so)*(1-cy)*(1-Math.min(.3,kh));
+   const priceF=(1-X.expShare)*(1+pt*(fxRel-1))+X.expShare*fxRel;
+   const rev=B*V*priceF;
+   const cogs=X.cogsR*B*V*((1-X.fxCogs)+X.fxCogs*((1-hedge)*fxRel+hedge*1.018));
+   const gm=1-X.cogsR;
+   loss.musteri[k]+=B*Vfull*(1-cust)*gm;loss.tedarik[k]+=B*Vfull*cust*so*gm;loss.siber[k]+=B*Vfull*cust*cy*gm;loss.kisi[k]+=B*Vfull*cust*Math.min(.3,kh)*gm;loss.talep[k]+=B*(1-dem)*gm;
+   loss.kur[k]+=X.cogsR*B*V*X.fxCogs*((1-hedge)*(fxRel-1))-B*V*((1-X.expShare)*pt*(fxRel-1)+X.expShare*(fxRel-1))+loan*(stress.faiz?5/100/12:0);
+   let opex=X.opex0*Math.pow(1+cpi,t+1);if(X.lastM+1+t>=12)opex+=(A.personel_ay||0)*(A.maas_artisi_ocak/100);
+   opex+=mitCostM;
+   recHist.push(rev);cogsHist.push(cogs);
+   const getRev=i=>i>=0?recHist[i]:histRev[histRev.length+i]||histRev[0];
+   const inflow=(1-lagW)*getRev(t-lagF)+lagW*getRev(t-lagF-1);
+   const cl=Math.round(A.dpo_gun/30),getC=i=>i>=0?cogsHist[i]:histC[histC.length+i]||histC[0];
+   X.overdue.forEach((c,i)=>{if(!defd[i]&&r()<c.p/12){defd[i]=true;const l=c.geciken*(mit.faktoring?.2:1);cash-=l;loss.alacak[k]+=l;occ.alacak++;ev.push({t,c:'alacak',x:`${c.ad} ödemedi: ${tl(l)}`,amt:l})}});
+   const intr=loan*rate,pr=Math.min(loan,A.anapara_ay);loan-=pr;
+   cash+=inflow-getC(t-cl)-opex-intr-pr;eb+=rev-cogs-opex;
+   if(!wentNeg&&cash+limit<0){wentNeg=true;ev.push({t,c:'nakit',x:'Nakit eksiye düştü!',amt:0})}
+   path[t]=cash;rv[t]=rev;fxp[t]=fx;if(cash<mn)mn=cash;
+  }
+  paths.push(path);minC[k]=mn;if(mn+limit<0)neg++;ebitdaSum+=eb;loss.nakit[k]=Math.max(0,-(mn+limit));
+  if(trace){EV.push(ev);RV.push(rv);FX.push(fxp)}
+ }
+ const n=paths.length,q=(arr,p)=>{const s=Array.from(arr).sort((a,b)=>a-b);return s[Math.min(s.length-1,Math.floor(p*s.length))]};
+ const band=[];for(let t=0;t<12;t++){const col=paths.map(p=>p[t]);band.push({p10:q(col,.1),p50:q(col,.5),p90:q(col,.9)})}
+ const cats={};Object.keys(CATS).forEach(c=>{const arr=Array.from(loss[c]).slice(0,n);cats[c]={el:Math.max(0,arr.reduce((s,x)=>s+x,0)/n),p95:Math.max(0,q(arr,.95)),occ:Math.min(1,occ[c]/n)}});
+ cats.nakit.occ=neg/n;
+ let pick=null;if(trace){const order=paths.map((p,i)=>[p[11],i]).sort((a,b)=>a[0]-b[0]);pick={p10:order[Math.floor(.1*n)][1],p50:order[Math.floor(.5*n)][1],p90:order[Math.floor(.9*n)][1]}}
+ return{X,n,band,pNeg:neg/n,ebitda:ebitdaSum/n,cats,limit,start:A.nakit-mitOne,minP5:q(minC,.05),paths,EV,RV,FX,pick}
+}
+function register(R){
+ const X=R.X,Y=X.yil,out=[];
+ const sevOf=el=>el/Y>=.03?2:el/Y>=.01?1:0;
+ const ev={
+  nakit:[`Bugünkü nakit ${tl(R.start)}; senaryoların ${pct(R.pNeg)}'ında 12 ay içinde nakit sıfırın altına iniyor.`,`En kötü %5'lik senaryoda en düşük nakit ${tl(R.minP5)}.`,`Kredi: ${tl(X.A.kredi_bakiye)} bakiye, yıllık faiz %${X.A.politika_faizi+X.A.kredi_marj} (politika faizi %${X.A.politika_faizi} + ${X.A.kredi_marj} puan marj varsayımı).`],
+  alacak:X.overdue.length?X.overdue.map(c=>`${esc(c.ad)}: ${tl(c.geciken)} gecikmiş alacak, ${c.gecikme_gun} gün; yıllık batma olasılığı ${pct(c.p)} varsayıldı.`):['Gecikmiş alacak girilmemiş.'],
+  kur:[`Tedarik harcamasının ${pct(X.fxCogs)}'u döviz cinsinden (EUR/USD).`,`Gelirin ${pct(X.expShare)}'i ihracattan; yurt içi fiyatlara kur artışının ${pct(X.A.fiyat_gecisi/100)}'ı yansıtılabiliyor.`,`EUR/TRY ${fmtIn(X.A.eurtry)} ile başlar; aylık %${fmtIn(X.A.kur_beklenti_ay)} beklenen değer kaybı, %${fmtIn(X.A.kur_oynaklik)} oynaklık.`],
+  musteri:X.bigC.length?X.bigC.map(c=>`${esc(c.ad)} yıllık gelirin ${pct(c.share)}'ini oluşturuyor (${tl(c.yillik)}).`):['%8 üstü paya sahip müşteri yok.'],
+  talep:[`Son 12 ay ciro ${tl(Y)}; aylık eğilim ${pct(X.g,1)}.`,'Talep daralması: yılda %15 olasılıkla 4 ay boyunca %15 düşüş varsayıldı.'],
+  tedarik:X.singleS.length?X.singleS.map(s=>`${esc(s.ad)} (${esc(s.ulke)}): alımların ${pct(s.share)}'i, alternatif tedarikçi yok.`):['Alternatifsiz büyük tedarikçi yok.'],
+  kisi:X.keyP.length?X.keyP.map(p=>`${esc(p.rol)}: kritiklik ${p.kritiklik}/5, yedeği yok.`):['Yedeksiz kilit kişi yok.'],
+  siber:[`İki aşamalı doğrulama kapsamı %${D.bt.iki_asamali_yuzde}, EDR kapsamı %${D.bt.edr_yuzde}.`,`Son yedek geri yükleme testi ${D.bt.yedek_test_ay} ay önce; sızma testi ${D.bt.sizma_testi_ay>=99?'hiç yapılmamış':D.bt.sizma_testi_ay+' ay önce'}.`,`Bu verilerle yıllık siber olay olasılığı ${pct(X.cyberP)} hesaplandı.`]};
+ const mitOf={nakit:'limit',alacak:'faktoring',kur:'hedge',musteri:'cesitlendir',talep:'cesitlendir',tedarik:'yedektedarik',kisi:'devir',siber:'siber'};
+ Object.keys(CATS).forEach(c=>{const v=R.cats[c];out.push({c,t:CATS[c].t,ag:CATS[c].ag,el:v.el,p95:v.p95,p:v.occ,sev:c==='nakit'?(R.pNeg>=.25?2:R.pNeg>=.08?1:0):sevOf(v.el),ev:ev[c],mit:mitOf[c]})});
+ return out.sort((a,b)=>b.sev-a.sev||b.el-a.el)
+}
+const sevC=s=>['var(--mint)','var(--amb)','var(--rose)'][s];
+const sevT=s=>['Düşük','Dikkat','Kritik'][s];
+function agentSev(i){const r=REG.filter(x=>x.ag===i);return r.length?Math.max(...r.map(x=>x.sev)):-1}
+
+/* ============ sprites (tinted shirts) ============ */
+const IMG={},AGSPR=[],NPCSPR=[];
+function loadSprites(cb){const keys=Object.keys(SPR);let n=0;keys.forEach(k=>{const im=new Image();im.onload=()=>{IMG[k]=im;if(++n===keys.length)cb()};im.src=SPR[k]})}
+function tint(im,shirt){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(im,0,0);if(!shirt)return c;const d=x.getImageData(0,0,32,32),p=d.data;const map={'232,178,191':shirt[0],'218,130,151':shirt[1],'167,103,124':shirt[2]};
+ for(let y=22;y<32;y++)for(let xx=0;xx<32;xx++){const i=(y*32+xx)*4;const h=map[p[i]+','+p[i+1]+','+p[i+2]];if(h){p[i]=parseInt(h.slice(1,3),16);p[i+1]=parseInt(h.slice(3,5),16);p[i+2]=parseInt(h.slice(5,7),16)}}x.putImageData(d,0,0);return c}
+function buildAgentSprites(){AG.forEach((a,i)=>{AGSPR[i]={};if(a.scout){const s=tint(IMG.scout);['idle','blink','happy','think'].forEach(k=>AGSPR[i][k]=s)}else['idle','blink','happy','think'].forEach(k=>AGSPR[i][k]=tint(IMG[k],a.shirt))});
+ const grey=['#d7d9e0','#9a9caa','#6b6d7a'];NPCSPR.push(tint(IMG.idle,grey),tint(IMG.blink,grey));$('logo').src=SPR.happy}
+const avatar=(i,size=28)=>{const c=document.createElement('canvas');c.width=c.height=20;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(AGSPR[i].idle,6,4,20,20,0,0,20,20);c.style.width=c.style.height=size+'px';return c};
+
+/* ============ pixel world ============ */
+const W=400,H=240,cv=$('px'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;const b=bg.getContext('2d');
+const R=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+const ROOMS={fin:{x:0,y:40,w:130,h:88,n:'FİNANS',door:65},yon:{x:135,y:40,w:130,h:88,n:'YÖNETİCİ',door:200},bt:{x:270,y:40,w:130,h:88,n:'BT',door:335},sat:{x:0,y:152,w:196,h:88,n:'SATIŞ',door:98},ops:{x:204,y:152,w:196,h:88,n:'OPERASYON',door:302}};
+const CORY=140;
+const DAY=[['#5A334B','#D88C7A'],['#7B5724','#E7BA64'],['#6B5A2D','#F0D48D'],['#7B4D21','#E19E53'],['#B36324','#E7B685'],['#474979','#C7B2CE'],['#19245D','#2B3E8C'],['#17142C','#332D58']];
+const dayIdx=()=>Math.floor(((new Date().getHours()-4+24)%24)/3);
+function floorFill(c,r,a,bb,style){for(let y=r.y;y<r.y+r.h;y+=8)for(let x=r.x;x<r.x+r.w;x+=8){const col=style==='plank'?((((y-r.y)/8)%2?((x+8)/16|0):(x/16|0))%2?a:bb):style==='check'?(((x/8)+(y/8))%2?a:bb):a;R(c,x,y,Math.min(8,r.x+r.w-x),Math.min(8,r.y+r.h-y),col)}if(style==='plank')for(let y=r.y;y<r.y+r.h;y+=8)R(c,r.x,y,r.w,1,'rgba(0,0,0,.25)')}
+function desk(c,x,y){R(c,x+8,y,12,9,'#12121a');R(c,x+9,y+1,10,6,'#2b3e8c');R(c,x+10,y+2,4,1,'#bbceff');R(c,x+13,y+9,2,1,'#12121a');R(c,x,y+8,28,9,'#6b4a33');R(c,x,y+8,28,2,'#8a6247');R(c,x+6,y+11,14,2,'#2a2a33');R(c,x,y+17,28,5,'#4a3222');R(c,x+1,y+22,2,4,'#2b1d14');R(c,x+25,y+22,2,4,'#2b1d14')}
+function shelf(c,x,y){R(c,x,y,20,30,'#4a3222');R(c,x+1,y+1,18,28,'#2b1d14');const r2=rng(x*3+y);const cols=['#c9533f','#3d6bf0','#e6b86a','#4cd9a4','#8e5cf7','#da8297'];for(let s=0;s<3;s++){R(c,x+1,y+9+s*9,18,1,'#6b4a33');for(let i=0;i<6;i++)R(c,x+2+i*3,y+2+s*9+Math.floor(r2()*2),2,7-Math.floor(r2()*2),cols[Math.floor(r2()*6)])}}
+function plant(c,x,y){R(c,x,y+8,8,7,'#8a5e47');R(c,x+1,y+8,6,1,'#a7735a');R(c,x+1,y,6,8,'#2f7d57');R(c,x,y+2,8,4,'#2f7d57');R(c,x+2,y+1,2,2,'#4cd9a4');R(c,x+5,y+3,2,2,'#4cd9a4')}
+function rug(c,x,y,w,h,a,bb){R(c,x,y,w,h,a);R(c,x+2,y+2,w-4,h-4,bb)}
+function table(c,x,y,w,h){for(let i=0;i<4;i++)R(c,x+8+i*20,y-6,8,6,'#242429');R(c,x,y,w,h,'#6b4a33');R(c,x,y,w,2,'#8a6247');R(c,x,y+h,w,4,'#4a3222');for(let i=0;i<4;i++)R(c,x+8+i*20,y+h+5,8,6,'#242429')}
+function rackFrame(c,x,y){R(c,x,y,14,34,'#0d0d12');R(c,x+1,y+1,12,32,'#17171f');for(let i=0;i<7;i++)R(c,x+2,y+3+i*4,10,2,'#22222b')}
+function cooler(c,x,y){R(c,x,y+10,10,16,'#d7d9e0');R(c,x+2,y,6,10,'#7fb7e8');R(c,x+3,y+1,2,6,'#bfe0ff')}
+function sofa(c,x,y,w){R(c,x,y-6,w,6,'#475a80');R(c,x,y,w,10,'#3a4a6b');R(c,x-3,y-4,3,14,'#33405c');R(c,x+w,y-4,3,14,'#33405c')}
+function shelfOps(c,x,y){R(c,x,y,3,50,'#3a3f47');R(c,x+37,y,3,50,'#3a3f47');[0,22,46].forEach(o=>R(c,x,y+o,40,3,'#5b616b'))}
+function drawBG(){
+ const c=b;R(c,0,0,W,H,'#07070a');
+ R(c,0,0,W,40,'#1B1B1F');R(c,0,0,W,3,'#242429');R(c,0,36,W,4,'#141416');
+ const [mid,bot]=DAY[dayIdx()],night=dayIdx()>=5;
+ [[12,42],[74,42],[148,48],[212,48],[282,42],[344,42]].forEach(([x,w])=>{R(c,x-2,5,w+4,28,'#0c0c10');const gr=c.createLinearGradient(0,7,0,31);gr.addColorStop(0,'#09090D');gr.addColorStop(.45,mid);gr.addColorStop(1,bot);c.fillStyle=gr;c.fillRect(x,7,w,24);
+  if(night){const r2=rng(x*7+3);for(let i=0;i<6;i++)R(c,x+Math.floor(r2()*w),8+Math.floor(r2()*11),1,1,'#fff')}
+  const r3=rng(x+11);for(let i=0;i<w;i+=4){const hh=4+Math.floor(r3()*9);R(c,x+i,31-hh,4,hh,'#101015');if(r3()>.6)R(c,x+i+1,33-hh,1,1,night?'#FFB13B':'#2a2a33')}
+  R(c,x+Math.floor(w/2)-1,7,2,24,'#0c0c10');R(c,x,18,w,1,'#0c0c10')});
+ floorFill(c,ROOMS.fin,'#5c412f','#53392a','plank');floorFill(c,ROOMS.yon,'#2c2442','#272039','check');floorFill(c,ROOMS.bt,'#1b2330','#18202b','check');floorFill(c,ROOMS.sat,'#1d3a37','#1a3532','check');floorFill(c,ROOMS.ops,'#2e2c2a','#2a2826','check');
+ R(c,0,128,W,24,'#121215');R(c,16,136,W-32,8,'#1d1d24');for(let x=22;x<W-22;x+=12)R(c,x,139,6,2,'#2a2a33');
+ const wallH=(x,y,w)=>{if(w<=0)return;R(c,x,y,w,6,'#26262d');R(c,x,y,w,2,'#34343c');R(c,x,y+6,w,2,'#0d0d10')};
+ const wallV=(x,y,h)=>{R(c,x,y,5,h,'#26262d');R(c,x,y,2,h,'#34343c')};
+ wallV(130,40,88);wallV(265,40,88);wallV(196,152,88);
+ Object.values(ROOMS).forEach(r=>{const top=r.y<100,yy=top?r.y+r.h-4:r.y-6;wallH(r.x,yy,r.door-12-r.x);wallH(r.door+12,yy,r.x+r.w-(r.door+12))});
+ // furniture
+ desk(c,14,62);desk(c,70,62);shelf(c,104,44);plant(c,6,104);rug(c,14,96,30,18,'#6a4a2f','#7d583e');
+ table(c,160,72,80,22);shelf(c,140,44);shelf(c,244,44);plant(c,250,104);plant(c,140,104);
+ rackFrame(c,282,46);rackFrame(c,298,46);rackFrame(c,314,46);desk(c,340,72);plant(c,388,104);cooler(c,372,44);
+ desk(c,16,176);desk(c,62,176);rug(c,112,192,70,24,'#2a5650','#336a62');sofa(c,124,222,50);plant(c,184,224);plant(c,4,224);
+ desk(c,222,176);desk(c,300,176);shelfOps(c,350,158);plant(c,208,224);for(let x=330;x<392;x+=6)R(c,x,234,3,2,'#FFB13B');
+ c.font='bold 7px monospace';c.textBaseline='top';Object.values(ROOMS).forEach(r=>{const tw=c.measureText(r.n).width,yy=r.y<100?r.y+r.h-17:r.y+3;R(c,r.x+4,yy,tw+6,10,'rgba(0,0,0,.5)');c.fillStyle='#C4C6D0';c.fillText(r.n,r.x+7,yy+2)});
+}
+let VIS={cash:22e6,cash0:22e6,revs:[],cashes:[],fx:55.5,fxUp:false,out:false,cyber:0,boxes:6,rev0:1};
+function drawDynamic(t){
+ const vx=50,vy=100;R(g,vx,vy-2,20,22,'#5b616b');R(g,vx+1,vy-1,18,20,'#6e757f');R(g,vx+7,vy+5,6,6,'#3a3f47');R(g,vx+9,vy+7,2,2,'#c9b48a');
+ const coins=Math.round(Math.max(0,Math.min(2.2,VIS.cash/Math.max(1,VIS.cash0)))*16);
+ for(let i=0;i<coins;i++){const st=i%4,hh=Math.floor(i/4);R(g,vx+24+st*6,vy+16-hh*3,5,2,'#e6b86a');R(g,vx+24+st*6,vy+18-hh*3,5,1,'#b08d5b')}
+ if(VIS.cash<0&&Math.floor(t*4)%2)R(g,vx+3,vy-6,14,3,'#FF6482');
+ R(g,8,44,34,15,'#0c0c10');g.font='6px monospace';g.textBaseline='top';g.fillStyle='#848690';g.fillText('EUR/TL',10,45);g.fillStyle=VIS.fxUp?'#FF6482':'#4CD9A4';g.fillText(VIS.fx.toFixed(1)+(VIS.fxUp?'▲':''),10,52);
+ const tx=128,ty=158;R(g,tx,ty,46,26,'#0c0c10');R(g,tx+2,ty+2,42,20,'#0a1a14');R(g,tx+20,ty+26,6,3,'#242429');
+ const mx=Math.max(1,...VIS.revs,VIS.rev0);VIS.revs.forEach((v,i)=>{const hh=Math.max(1,Math.round(v/mx*17));R(g,tx+3+i*3.4,ty+21-hh,2,hh,i===VIS.revs.length-1?'#a6f2da':'#4cd9a4')});
+ const wx=172,wy=44;R(g,wx-2,wy-2,60,22,'#5b616b');R(g,wx,wy,56,18,'#e9e9ee');
+ if(VIS.cashes.length){const vals=[VIS.cash0,...VIS.cashes];const lo=Math.min(0,...vals),hi=Math.max(...vals);const Y=v=>wy+16-Math.round((v-lo)/(hi-lo||1)*14);if(lo<0)R(g,wx,Y(0),56,1,'#FF6482');for(let i=1;i<vals.length;i++){const x0=wx+2+(i-1)*4.3,x1=wx+2+i*4.3,y0=Y(vals[i-1]),y1=Y(vals[i]);const st=Math.max(1,Math.abs(y1-y0));for(let s=0;s<=st;s++)R(g,x0+(x1-x0)*s/st,y0+(y1-y0)*s/st,1,1,vals[i]<0?'#FF6482':'#3D6BF0')}}
+ for(let i=0;i<6;i++){const sx=353+(i%3)*12,sy=i<3?178:200;if(i<VIS.boxes){R(g,sx,sy-10,11,10,'#9a7a52');R(g,sx,sy-10,11,2,'#b8946a');R(g,sx+5,sy-10,1,10,'#7a5d3c')}}
+ if(VIS.out&&Math.floor(t*3)%2){g.fillStyle='#FFB13B';g.fillText('STOK YOK',350,204)}
+ for(let rk=0;rk<3;rk++)for(let i=0;i<7;i++){const on=(Math.floor(t*6+rk*3+i*2)%5)!==0;R(g,284+rk*16+9,49+i*4,2,1,VIS.cyber>0?(on?'#FF6482':'#5a1a24'):(on?'#4CD9A4':'#163a2c'))}
+ if(VIS.cyber>0)for(let i=0;i<4;i++){const s=(t*12+i*7)%20;R(g,300+i*6,44-s,2,2,'rgba(160,160,170,'+(1-s/20).toFixed(2)+')')}
+}
+
+/* ============ entities ============ */
+const HOME=[[34,92],[90,92],[30,206],[236,206],[314,206],[354,98],[200,64]];
+const MEET=[[172,112],[186,112],[214,112],[228,112],[200,116],[248,96],[200,64]];
+const SPOTS={cooler:[377,98],board:[200,70],vault:[60,124],tv:[150,206],crates:[366,214],racks:[300,94],sofa:[150,232]};
+function roomOf(x,y){for(const k in ROOMS){const r=ROOMS[k];if(x>=r.x&&x<r.x+r.w&&y>=r.y-2&&y<r.y+r.h+2)return r}return null}
+function route(x0,y0,x1,y1){const a=roomOf(x0,y0),bb=roomOf(x1,y1);if(a===bb&&a)return[[x1,y1]];const p=[];if(a){const top=a.y<100;p.push([a.door,top?a.y+a.h-8:a.y+10]);p.push([a.door,CORY])}else p.push([x0,CORY]);if(bb){const top=bb.y<100;p.push([bb.door,CORY]);p.push([bb.door,top?bb.y+bb.h-8:bb.y+10])}p.push([x1,y1]);return p}
+const ENT=[];
+function mkEnt(i,x,y,npc){return{i,x,y,hx:x,hy:y,path:[],spd:30,flip:false,pose:'idle',tasks:[],bub:null,npc,blinkT:Math.random()*4,gone:false,cur:null}}
+function initEnts(){ENT.length=0;AG.forEach((a,i)=>ENT.push(mkEnt(i,HOME[i][0],HOME[i][1],false)));[[80,206],[262,206],[104,92]].forEach(([x,y],k)=>ENT.push(mkEnt(100+k,x,y,true)))}
+const goto=(e,x,y)=>e.tasks.push({k:'go',x,y});
+const say=(e,txt,dur,kind)=>e.tasks.push({k:'say',txt,dur,kind});
+const wait=(e,dur)=>e.tasks.push({k:'wait',dur});
+const busy=e=>e.tasks.length||e.cur;
+function stepEnt(e,dt,t){
+ if(e.gone)return;
+ if(!e.cur&&e.tasks.length){e.cur=e.tasks.shift();if(e.cur.k==='go')e.path=route(e.x,e.y,e.cur.x,e.cur.y);if(e.cur.k==='say')e.bub={txt:e.cur.txt,kind:e.cur.kind,until:t+e.cur.dur/PLAY.spd};if(e.cur.k==='wait')e.until=t+e.cur.dur/PLAY.spd}
+ const c=e.cur;if(!c)return;
+ if(c.k==='go'){const p=e.path[0];if(!p)e.cur=null;else{const dx=p[0]-e.x,dy=p[1]-e.y,d=Math.hypot(dx,dy),sp=e.spd*PLAY.spd*(e.rush?1.8:1);if(d<1)e.path.shift();else{const s=Math.min(d,sp*dt);e.x+=dx/d*s;e.y+=dy/d*s;if(Math.abs(dx)>.3)e.flip=dx<0}}}
+ else if(c.k==='say'){if(t>=e.bub.until){e.bub=null;e.cur=null}}
+ else if(c.k==='wait'){if(t>=e.until)e.cur=null}
+ else if(c.k==='leave'){e.gone=true;e.cur=null}
+}
+function drawEnts(t){
+ ENT.filter(e=>!e.gone).sort((a,b2)=>a.y-b2.y).forEach(e=>{const moving=e.cur&&e.cur.k==='go';const bob=moving?Math.floor(t*8*PLAY.spd)%2:0;
+  let im;if(e.npc)im=NPCSPR[((t+e.blinkT)%5)<.15?1:0];else{let pose=e.pose;if(!moving&&((t+e.blinkT)%4.5)<.14&&pose!=='think')pose='blink';im=AGSPR[e.i][pose]||AGSPR[e.i].idle}
+  R(g,e.x-7,e.y-1,14,3,'rgba(0,0,0,.35)');
+  const x=Math.round(e.x)-16,y=Math.round(e.y)-31-bob;
+  if(e.flip){g.save();g.translate(x+32,0);g.scale(-1,1);g.drawImage(im,0,y);g.restore()}else g.drawImage(im,x,y);
+  if(!e.npc&&e.alert&&Math.floor(t*4)%2){R(g,Math.round(e.x)-1,Math.round(e.y)-44,3,7,e.alert);R(g,Math.round(e.x)-1,Math.round(e.y)-35,3,2,e.alert)}});
+}
+
+/* ============ playback driven by simulation data ============ */
+const PLAY={scen:'p50',run:0,m:-1,t0:0,playing:true,spd:1,dur:5.5,done:false};
+const CATMSG={musteri:'warn',talep:'warn',tedarik:'warn',siber:'bad',kisi:'warn',alacak:'bad',kur:'warn',nakit:'bad'};
+function monthLabel(m){const X=RES.X,ab=X.lastM+1+m;return AYLAR[ab%12]+' '+(X.lastY+Math.floor(ab/12))}
+function startMonth(m,now){
+ PLAY.m=m;PLAY.t0=now;const run=PLAY.run,R0=RES;
+ const cash=R0.paths[run][m],prev=m?R0.paths[run][m-1]:R0.start,rev=R0.RV[run][m],fx=R0.FX[run][m]*D.ayarlar.eurtry;
+ VIS.cash=cash;VIS.cash0=R0.start;VIS.cashes=Array.from(R0.paths[run]).slice(0,m+1);VIS.revs=Array.from(R0.RV[run]).slice(0,m+1);VIS.rev0=R0.X.last3;VIS.fxUp=fx>VIS.fx+.05;VIS.fx=fx;
+ const evs=R0.EV[run].filter(e=>e.t===m);
+ const outNow=evs.some(e=>e.c==='tedarik');VIS.out=outNow;VIS.boxes=outNow?1:Math.min(6,VIS.boxes+3);
+ VIS.cyber=evs.some(e=>e.c==='siber')?2:Math.max(0,VIS.cyber-1);
+ $('alarm').classList.toggle('on',cash+(RES.limit||0)<0);
+ ENT.forEach(e=>{if(e.npc)return;const mine=evs.filter(x=>CATS[x.c].ag===e.i);e.alert=mine.length?(mine.some(x=>CATMSG[x.c]==='bad')?'#FF6482':'#FFB13B'):null;
+  e.pose=mine.length||cash<0?'think':cash>=prev?'happy':'idle';const s=agentSev(e.i);e.spd=26+(s<0?0:s*10);e.rush=false});
+ const used=new Set();
+ evs.forEach((ev,k)=>{const a=CATS[ev.c].ag,e=ENT[a],kind=CATMSG[ev.c];e.rush=kind==='bad';
+  wait(e,k*.5);say(e,ev.x,1.7,kind);
+  if(ev.c==='siber'){goto(e,SPOTS.racks[0],SPOTS.racks[1]);say(e,'Sunucular kilitlendi!',1.2,'bad')}
+  if(ev.c==='tedarik'){goto(e,SPOTS.crates[0],SPOTS.crates[1]);say(e,'Raflar boşaldı',1.1,'warn')}
+  if(ev.c==='alacak'||ev.c==='nakit'){goto(e,SPOTS.vault[0],SPOTS.vault[1]);say(e,ev.c==='nakit'?'Kasa boş!':'Kasadan '+tl(ev.amt)+' eksildi',1.1,'bad')}
+  goto(e,MEET[a][0],MEET[a][1]);say(e,ev.c==='nakit'?'Acil toplantı!':ev.c==='musteri'?'Ciro '+tl(ev.amt)+'/ay azalıyor':ev.amt?'Kayıp: '+tl(ev.amt):'Önlem lazım',1.3,kind);
+  goto(e,HOME[a][0],HOME[a][1]);used.add(a);
+  if(ev.c==='kisi'){const npc=ENT.find(n=>n.npc&&!n.gone&&!n.leaving);if(npc){npc.leaving=true;npc.tasks=[];npc.cur=null;say(npc,'Ben ayrılıyorum…',1.3);goto(npc,-24,CORY);npc.tasks.push({k:'leave'})}}});
+ const so=ENT[6];wait(so,PLAY.dur*.5);goto(so,SPOTS.board[0],SPOTS.board[1]);say(so,`${monthLabel(m)}: nakit ${tl(cash)} · ciro ${tl(rev)}`,1.9,cash<0?'bad':cash>=prev?'ok':'');goto(so,HOME[6][0],HOME[6][1]);
+ if(!evs.length&&cash>=prev){const e=ENT[Math.random()<.5?2:0];if(!busy(e))say(e,e.i===2?'Bu ay ciro '+tl(rev):'Tahsilatlar yolunda',1.4,'ok')}
+ ENT.forEach(e=>{if(e.gone||e.leaving||used.has(e.i)||e.i===6)return;const s=e.npc?0:Math.max(0,agentSev(e.i));if(Math.random()<.25+s*.2&&!busy(e)){const sp=Object.values(SPOTS)[Math.floor(Math.random()*7)];wait(e,Math.random()*1.5);goto(e,sp[0],sp[1]);wait(e,.7);goto(e,e.hx,e.hy)}});
+ renderTL();renderHUD();renderLog();
+}
+function resetPlayback(){if(!RES||!RES.pick)return;PLAY.run=RES.pick[PLAY.scen];PLAY.m=-1;PLAY.done=false;VIS.boxes=6;VIS.out=false;VIS.cyber=0;VIS.fx=D.ayarlar.eurtry;VIS.cash=RES.start;VIS.cash0=RES.start;VIS.revs=[];VIS.cashes=[];initEnts();PLAY.t0=performance.now()/1000-PLAY.dur;$('play').textContent=PLAY.playing?'❚❚':'▶';$('alarm').classList.remove('on')}
+function renderHUD(){if(!RES||PLAY.m<0){$('hud').innerHTML='';return}const run=PLAY.run,m=PLAY.m,cash=RES.paths[run][m],rev=RES.RV[run][m];
+ $('hud').innerHTML=`<div>Ay ${m+1}/12<b>${monthLabel(m)}</b></div><div>Nakit<b class="num" style="color:${cash<0?'var(--rose)':'var(--ink)'}">${tl(cash)}</b></div><div>Ciro<b class="num">${tl(rev)}</b></div><div>EUR/TRY<b class="num">${VIS.fx.toLocaleString('tr-TR',{maximumFractionDigits:1})}</b></div>`}
+function renderTL(){if(!RES)return;const run=PLAY.run;$('months').innerHTML=Array.from({length:12},(_,m)=>{const evs=RES.EV[run].filter(e=>e.t===m);const neg=RES.paths[run][m]+(RES.limit||0)<0;const col=neg||evs.some(e=>CATMSG[e.c]==='bad')?'var(--rose)':evs.length?'var(--amb)':'var(--mint)';return `<button type="button" data-m="${m}" class="${m===PLAY.m?'on':m<PLAY.m?'past':''}" title="${esc(monthLabel(m)+(evs.length?': '+evs.map(e=>e.x).join(', '):''))}">${monthLabel(m).slice(0,3)}<i style="background:${m<=PLAY.m?col:'var(--t3)'}"></i></button>`}).join('')}
+function renderLog(){const el=$('plog');if(!el||!RES)return;const evs=RES.EV[PLAY.run];el.innerHTML=evs.length?evs.map(e=>`<li data-m="${e.t}" style="opacity:${e.t<=PLAY.m?1:.45}"><span>${monthLabel(e.t)}</span><span>${esc(e.x)}</span><span class="sev" style="background:${CATMSG[e.c]==='bad'?'var(--rose)':'var(--amb)'}"></span></li>`).join(''):'<li><span></span><span>Bu senaryoda büyük olay yok.</span><span></span></li>'}
+
+/* ============ layout & loop ============ */
+const world=$('world'),ov=$('ov');let SC=2;
+function fit(){const ww=world.clientWidth-24,wh=innerWidth<900?Infinity:world.clientHeight-4;let s=Math.min(ww/W,wh/H);if(s>=2)s=Math.floor(s*4)/4;s=Math.max(.8,s);SC=s;cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
+new ResizeObserver(fit).observe(world);addEventListener('resize',fit);
+let last=performance.now()/1000,hoverE=null;
+function loop(){requestAnimationFrame(loop);const now=performance.now()/1000,dt=Math.min(.05,now-last);last=now;
+ if(RES&&RES.pick&&PLAY.playing&&!PLAY.done&&now-PLAY.t0>=PLAY.dur/PLAY.spd){if(PLAY.m<11)startMonth(PLAY.m+1,now);else{PLAY.done=true;PLAY.playing=false;$('play').textContent='↺'}}
+ ENT.forEach(e=>stepEnt(e,dt,now));
+ g.drawImage(bg,0,0);drawDynamic(now);drawEnts(now);
+ let h='';ENT.forEach(e=>{if(e.gone)return;if(e.bub)h+=`<div class="bub ${e.bub.kind||''}" style="left:${Math.max(95,Math.min(W*SC-95,e.x*SC)).toFixed(0)}px;top:${((e.y-33)*SC).toFixed(0)}px">${esc(e.bub.txt)}</div>`;else if(!e.npc&&(e.i===UI.sel||hoverE===e))h+=`<div class="ntag" style="left:${(e.x*SC).toFixed(0)}px;top:${(e.y*SC).toFixed(0)}px">${AG[e.i].n}</div>`});
+ if(h!==ov._h){ov.innerHTML=h;ov._h=h}
+}
+function entAt(ev){const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/SC,y=(ev.clientY-r.top)/SC;return ENT.find(e=>!e.npc&&!e.gone&&Math.abs(e.x-x)<10&&y>e.y-30&&y<e.y+2)}
+cv.addEventListener('mousemove',e=>{hoverE=entAt(e);cv.style.cursor=hoverE?'pointer':'default'});
+cv.addEventListener('click',e=>{const en=entAt(e);if(en)selectAgent(en.i)});
+
+/* ============ drawer & UI ============ */
+function renderChips(){
+ const box=$('chips');box.innerHTML='';AG.forEach((a,i)=>{const s=running?-2:agentSev(i);const st=running?'Hesaplıyor':s<0?'Hazır':sevT(s);const col=running?'#BBCEFF':s<0?'var(--dim)':sevC(s);const d=document.createElement('div');d.className='chip'+(UI.sel===i?' sel':'');d.dataset.i=i;if(AGSPR.length)d.appendChild(avatar(i));d.insertAdjacentHTML('beforeend',`<div><b>${a.n}</b><small><i style="background:${col}"></i>${a.d} · ${st}</small></div>`);box.appendChild(d)});
+ $('sG').textContent=REG.filter(r=>r.sev===0).length;$('sA').textContent=REG.filter(r=>r.sev===1).length;$('sR').textContent=REG.filter(r=>r.sev===2).length}
+function riskCard(r,full){const a=AG[r.ag];return `<div class="risk"><span data-av="${r.ag}"></span><div><b><span class="sev" style="background:${sevC(r.sev)}"></span>${r.t}</b><small>${a.n} · ${r.c==='nakit'?'olasılık '+pct(r.p):'yılda gerçekleşme '+pct(r.p)}</small></div><div class="el num">${r.c==='nakit'?pct(r.p):tl(r.el)}<small>${r.c==='nakit'?'nakit < 0':'beklenen kayıp'}</small></div>${full?`<ul class="ev">${r.ev.map(e=>`<li>${e}</li>`).join('')}${r.c!=='nakit'?`<li>En kötü %5'lik senaryoda kayıp ${tl(r.p95)}.</li>`:''}</ul><button type="button" class="mbtn ${UI.mit[r.mit]?'on':''}" data-m="${r.mit}">${UI.mit[r.mit]?'✓ Önlem uygulanıyor':'Önlemi dene: '+MIT.find(m=>m.id===r.mit).t}</button>`:''}</div>`}
+function fillAv(){if(!AGSPR.length)return;document.querySelectorAll('[data-av]').forEach(s=>{if(!s.firstChild)s.appendChild(avatar(+s.dataset.av,30))})}
+function fan(){const s=$('fan');if(!s||!RES)return;const Wd=s.clientWidth,Hd=s.clientHeight,L=44,Rm=10,T=12,Bm=22;if(!Wd)return;const bd=RES.band,base=BASE&&BASE!==RES?BASE.band:null;
+ const run=RES.pick?Array.from(RES.paths[PLAY.run]):null;
+ const vals=bd.flatMap(x=>[x.p10,x.p90]).concat([RES.start,0]).concat(base?base.map(x=>x.p50):[]).concat(run||[]);let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+ const X=i=>L+(Wd-L-Rm)*(i/12),Y=v=>T+(Hd-T-Bm)*(1-(v-lo)/(hi-lo));const pts=[[0,RES.start,RES.start,RES.start],...bd.map((x,i)=>[i+1,x.p10,x.p50,x.p90])];
+ const area=pts.map(p=>`${X(p[0])},${Y(p[3])}`).join(' ')+' '+pts.slice().reverse().map(p=>`${X(p[0])},${Y(p[1])}`).join(' ');
+ const ticks=[];const step=Math.pow(10,Math.floor(Math.log10((hi-lo)/3)));const st=[1,2,5,10].map(m=>m*step).find(v=>(hi-lo)/v<=5);for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)ticks.push(v);
+ s.innerHTML=`${ticks.map(v=>`<line x1="${L}" x2="${Wd-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="#242429"/><text x="${L-6}" y="${Y(v)+3}" text-anchor="end">${(Math.round(v/1e6)||0).toLocaleString('tr-TR')}M</text>`).join('')}
+ ${lo<0?`<line x1="${L}" x2="${Wd-Rm}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--rose)" stroke-dasharray="3 3"/>`:''}
+ <polygon points="${area}" fill="rgba(187,206,255,.16)"/>
+ ${base?`<polyline points="${[[0,RES.start],...base.map((x,i)=>[i+1,x.p50])].map(p=>`${X(p[0])},${Y(p[1])}`).join(' ')}" fill="none" stroke="#575860" stroke-width="1.5" stroke-dasharray="4 3"/>`:''}
+ <polyline points="${pts.map(p=>`${X(p[0])},${Y(p[2])}`).join(' ')}" fill="none" stroke="#BBCEFF" stroke-width="2"/>
+ ${run?`<polyline points="${[[0,RES.start],...run.map((v,i)=>[i+1,v])].map(p=>`${X(p[0])},${Y(p[1])}`).join(' ')}" fill="none" stroke="var(--amb)" stroke-width="1.5"/>`:''}
+ ${[0,3,6,9,12].map(i=>`<text x="${X(i)}" y="${Hd-6}" text-anchor="middle">${i===0?'Bugün':AYLAR[(RES.X.lastM+i)%12]}</text>`).join('')}`}
+function renderDrawer(){
+ document.querySelectorAll('.tabs [data-t]').forEach(bt=>bt.classList.toggle('on',bt.dataset.t===UI.tab));
+ const wide=UI.tab==='veri';if($('drawer').classList.contains('wide')!==wide){$('drawer').classList.toggle('wide',wide);setTimeout(fit,30)}
+ const el=$('dbody');let h='';
+ if(UI.tab==='ozet'){
+  if(!RES){el.innerHTML='<p class="lede">Simülasyon hazırlanıyor…</p>';return}
+  const R0=RES,last=R0.band[11],s=R0.pNeg>=.25?2:R0.pNeg>=.08?1:0;
+  h+=`<h2>${R0.pNeg<.01?'12 ayda nakit sıkışması beklenmiyor':`12 ay içinde nakit sıkışma olasılığı ${pct(R0.pNeg)}`}</h2>
+  <p class="lede">${esc(D.ad)} verisiyle ${R0.n.toLocaleString('tr-TR')} senaryo çalıştırıldı. Ofiste oynatılan: ${{p10:'kötü (%10)',p50:'medyan',p90:'iyi (%90)'}[PLAY.scen]} senaryo, grafikte sarı çizgi.</p>
+  <div class="kpis"><div class="kpi"><small>Bugünkü nakit</small><b class="num">${tl(R0.start)}</b></div><div class="kpi"><small>12. ay nakit (medyan)</small><b class="num">${tl(last.p50)}</b>${BASE&&BASE!==R0?`<em style="color:${last.p50>=BASE.band[11].p50?'var(--mint)':'var(--rose)'}">${last.p50>=BASE.band[11].p50?'+':'−'}${tl(Math.abs(last.p50-BASE.band[11].p50))}</em>`:''}</div><div class="kpi"><small>Nakit < 0 olasılığı</small><b class="num" style="color:${sevC(s)}">${pct(R0.pNeg)}</b>${BASE&&BASE!==R0?`<em style="color:${R0.pNeg<=BASE.pNeg?'var(--mint)':'var(--rose)'}">önlemsiz ${pct(BASE.pNeg)}</em>`:''}</div><div class="kpi"><small>12 ay FAVÖK (ortalama)</small><b class="num">${tl(R0.ebitda)}</b></div></div>
+  <div class="fig"><svg id="fan" role="img" aria-label="12 aylık nakit dağılımı"></svg></div>
+  <div class="legend"><span><i style="background:rgba(187,206,255,.3)"></i>%10–%90 aralığı</span><span><i style="background:#BBCEFF;height:3px"></i>Medyan</span><span><i style="background:var(--amb);height:3px"></i>Oynatılan senaryo</span>${BASE&&BASE!==R0?'<span><i style="background:#575860;height:3px"></i>Önlemsiz</span>':''}</div>
+  <div class="h3">Oynatılan senaryonun olayları (tıkla: o aya git)</div><ul class="log" id="plog"></ul>
+  <div class="h3">Sabah Özeti: en önemli üç risk</div>${REG.filter(r=>r.c!=='nakit').slice(0,3).map(r=>riskCard(r,false)).join('')}
+  <p class="note">Örnek şirket kurgudur; makro veriler gerçektir (Kaynaklar). Kendi verinle çalıştırmak için Veri sekmesine dosya yükle.</p>`;
+ }
+ if(UI.tab==='riskler'){
+  const list=REG.filter(r=>UI.sel<0||r.ag===UI.sel);
+  h+=`<h2>${UI.sel>=0?AG[UI.sel].n:'Risk kaydı'}</h2><p class="lede">${UI.sel>=0?AG[UI.sel].d+' · ':''}Beklenen kayıp, 12 aylık simülasyonda brüt kârdan ve nakitten kaybedilen ortalama tutardır. Her madde verindeki rakamlara dayanır.</p>${UI.sel>=0?'<button type="button" class="btn2" id="allR">Tüm riskleri göster</button>':''}${list.map(r=>riskCard(r,true)).join('')||'<p class="lede">Sabah Özeti\'nin kendi riski yok; diğer tavşanların bulgularını her ay sonunda panoya yazar.</p>'}`;
+ }
+ if(UI.tab==='kararlar'){
+  h+=`<h2>Önlemler ve stres testleri</h2><p class="lede">Her değişiklikte simülasyon yeniden çalışır ve ofis yeni senaryoyu oynatır. "AI Yönetici" her önlemi tek tek deneyip etkisini yazar.</p>
+  <div class="h3">Önlemler</div>${MIT.map(m=>`<label class="sw"><input type="checkbox" data-mit="${m.id}" ${UI.mit[m.id]?'checked':''}><div><b>${m.t}</b><small>${m.s} · ${AG[m.ag].n}</small></div><div class="dl num">${BOSS[m.id]||''}</div></label>`).join('')}
+  <div class="h3">Stres testleri</div>${STRESS.map(s=>`<label class="sw"><input type="checkbox" data-st="${s.id}" ${UI.stress[s.id]?'checked':''}><div><b>${s.t}</b></div><div></div></label>`).join('')}
+  <p class="note">Maliyetler ve etki oranları varsayımdır; Kaynaklar sekmesinde listelenir.</p>`;
+ }
+ if(UI.tab==='veri'){
+  const A=D.ayarlar,cols=(rows,def)=>`<div class="tbl"><table><thead><tr>${def.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${def.map(c=>`<td class="${c[2]==='n'?'r':''}">${c[2]==='s'?`<select data-tb="${c[3]}" data-i="${i}" data-k="${c[0]}">${c[4].map(o=>`<option ${r[c[0]]===o?'selected':''}>${o}</option>`).join('')}</select>`:`<input data-tb="${c[3]}" data-i="${i}" data-k="${c[0]}" ${c[2]==='m'?'type="month"':''} value="${c[2]==='n'?fmtIn(r[c[0]]):esc(r[c[0]])}" ${c[2]==='n'?'inputmode="decimal" placeholder="0"':''}>`}</td>`).join('')}<td><button type="button" class="del" data-del="${def[0][3]}" data-i="${i}" title="Sil">✕</button></td></tr>`).join('')}</tbody></table></div><button type="button" class="btn2" data-add="${def[0][3]}">＋ Satır ekle</button>`;
+  h+=`<h2>${esc(D.ad)}</h2><p class="lede">Bu veriler simülasyonun tek girdisi. Hücreleri düzenle ya da dosya yükle; ofis yeni rakamlarla yeniden oynar.</p>
+  <div class="msg" id="msg" style="${UI.lastMsg?'display:block;color:'+(UI.lastBad?'var(--rose)':'var(--ink)'):''}">${esc(UI.lastMsg||'')}</div>
+  <div class="dz">Excel (sayfalar: Ayarlar, Aylik, Musteriler, Tedarikciler, Personel, BT), CSV veya JSON<br><button type="button" class="btn2" id="pick">Dosya seç</button><button type="button" class="btn2" id="tpl">Excel şablonu indir</button><button type="button" class="btn2" id="cpy">Veriyi JSON kopyala</button><button type="button" class="btn2" id="rst">Örnek şirkete dön</button><button type="button" class="btn2 hi" id="fresh">Kendi şirketimi sıfırdan gir</button></div>
+  <div class="paste"><b>Excel'den kopyala, buraya yapıştır</b><small>Excel'de tabloyu başlıklarıyla birlikte seç, Ctrl+C, sonra aşağıya Ctrl+V. Başlık yoksa sütun sırası: seçtiğin tablonun sütunlarıyla aynı olmalı.</small><select id="pTbl"><option value="auto">Tabloyu otomatik bul</option><option value="aylik">Aylık gelir tablosu</option><option value="musteriler">Müşteriler</option><option value="tedarikciler">Tedarikçiler</option><option value="personel">Kilit personel</option></select><textarea id="pTxt" rows="4" placeholder="Müşteri&#9;Yıllık ciro&#9;Para&#9;Vade gün&#10;Atlas Perakende&#9;126.000.000&#9;TRY&#9;90"></textarea><div><button type="button" class="btn2 hi" id="pAdd">Ekle</button><button type="button" class="btn2" id="pRep">Tablonun yerine koy</button></div></div>
+  <div class="h3">Şirket adı</div><div class="tbl"><input data-name value="${esc(D.ad)}" style="font-size:13px"></div>
+  <div class="h3">Aylık gelir tablosu (son 12 ay, ₺)</div>${cols(D.aylik,[['ay','Ay','m','aylik'],['gelir','Gelir','n','aylik'],['smm','SMM','n','aylik'],['gider','Faaliyet gideri','n','aylik']])}
+  <div class="h3">Müşteriler</div>${cols(D.musteriler,[['ad','Müşteri','t','musteriler'],['yillik','Yıllık ciro ₺','n','musteriler'],['pb','Para','s','musteriler',['TRY','EUR','USD']],['vade','Vade gün','n','musteriler'],['geciken','Geciken ₺','n','musteriler'],['gecikme_gun','Gecikme gün','n','musteriler']])}
+  <div class="h3">Tedarikçiler</div>${cols(D.tedarikciler,[['ad','Tedarikçi','t','tedarikciler'],['yillik','Yıllık alım ₺','n','tedarikciler'],['pb','Para','s','tedarikciler',['TRY','EUR','USD']],['ulke','Ülke','t','tedarikciler'],['alternatif','Alternatif','s','tedarikciler',['Var','Yok']]])}
+  <div class="h3">Kilit personel</div>${cols(D.personel,[['rol','Rol','t','personel'],['maas','Aylık maliyet ₺','n','personel'],['kritiklik','Kritiklik 1–5','n','personel'],['yedek','Yedeği','s','personel',['Var','Yok']]])}
+  <div class="h3">BT güvenliği</div><div class="tbl"><table><tbody>${[['iki_asamali_yuzde','2FA kapsamı %'],['yedek_test_ay','Son yedek testi (ay önce)'],['sizma_testi_ay','Son sızma testi (ay önce, 99 = hiç)'],['edr_yuzde','EDR kapsamı %']].map(([k,l])=>`<tr><td>${l}</td><td class="r"><input data-bt="${k}" value="${fmtIn(D.bt[k])}" inputmode="decimal"></td></tr>`).join('')}</tbody></table></div>
+  <div class="h3">Finansal ayarlar ve makro</div><div class="tbl"><table><tbody>${[['nakit','Bugünkü nakit ₺'],['kredi_bakiye','Kredi bakiyesi ₺'],['anapara_ay','Aylık anapara ödemesi ₺'],['kredi_marj','Kredi faiz marjı (politika üstü, puan)'],['personel_ay','Aylık personel maliyeti ₺'],['maas_artisi_ocak','Ocak maaş artışı %'],['fiyat_gecisi','Kur artışını fiyata yansıtma %'],['dpo_gun','Tedarikçiye ödeme vadesi gün'],['politika_faizi','TCMB politika faizi %'],['tufe_ay','Aylık TÜFE %'],['eurtry','EUR/TRY'],['usdtry','USD/TRY'],['kur_beklenti_ay','Beklenen aylık TL değer kaybı %'],['kur_oynaklik','Aylık kur oynaklığı %']].map(([k,l])=>`<tr><td>${l}</td><td class="r"><input data-set="${k}" value="${fmtIn(A[k])}" inputmode="decimal"></td></tr>`).join('')}</tbody></table></div>`;
+ }
+ if(UI.tab==='kaynak'){
+  h+=`<h2>Kaynaklar ve varsayımlar</h2><p class="lede">Makro veriler gerçek ve tarihlidir. Sayfa canlı veri çekmez; değerleri Veri sekmesinden güncelleyebilirsin.</p><div class="src">${MACRO.map(m=>`<div><b>${m[0]}: ${m[1]}</b><small>${m[2]} · <a href="${m[3]}" target="_blank" rel="noopener">kaynak</a></small></div>`).join('')}</div>
+  <div class="h3">Ofis nasıl hareket ediyor?</div><div class="src"><div>Ofis, 2.000 senaryodan seçilen birini (kötü %10, medyan veya iyi %90) ay ay oynatır. Her ay kasadaki para yığını o ayın nakdine, satış ekranındaki çubuklar ciroya, panodaki çizgi nakit yoluna, kur tabelası EUR/TRY'ye göre değişir. Senaryoda bir olay olursa sorumlu tavşan konuşur, ilgili yere (sunucu, koli rafı, kasa) gider ve toplantı odasına koşar. Riski yüksek tavşanlar daha hızlı ve sık hareket eder. Kilit kişi ayrılınca bir çalışan ofisten çıkar, nakit eksiye düşünce alarm çalar. Pencerelerdeki gökyüzü, DripBots uygulamasındaki gibi günün saatine göre değişir.</div></div>
+  <div class="h3">Yöntem</div><div class="src"><div>Gelir son 3 ayın ortalaması, 12 aylık eğilim ve mevsimsellikle başlar. Kur, beklenen değer kaybı + rastgele oynaklık + ayda %2,5 olasılıkla %12'lik sıçrama ile yürür. Tahsilat vadesi müşteri vadelerinden hesaplanır.</div>
+  <div>Olay olasılıkları <b>varsayımdır</b>: büyük müşteri kaybı yılda %12, talep daralması %15, alternatifsiz tedarikçi kesintisi %10 (yurt içi) / %18 (yurt dışı), yedeksiz kilit kişi %15–18, siber olay %10 × BT çarpanları, gecikmiş alacak batması %3–45. Gerçek kullanımda şirketin geçmişiyle kalibre edilmelidir.</div></div>`;
+ }
+ el.innerHTML=h;fillAv();
+ if(UI.tab==='ozet'){fan();renderLog()}
+}
+new ResizeObserver(()=>fan()).observe($('dbody'));
+
+/* ============ run control ============ */
+function runAll(){
+ if(running)return;if(!D.aylik.some(r=>r.gelir>0)){toast('Simülasyon için en az bir ayın gelirini gir');return}running=true;$('aRun').disabled=true;renderChips();
+ ENT.forEach(e=>{if(!e.npc&&!e.gone){e.tasks=[];e.cur=null;e.path=[];say(e,'Hesaplıyorum…',.9)}});
+ setTimeout(()=>{
+  BASE=Object.values(UI.mit).some(Boolean)?simulate(D,{},UI.stress,UI.runs):null;
+  RES=simulate(D,UI.mit,UI.stress,UI.runs,7,true);if(!BASE)BASE=RES;REG=register(RES);
+  running=false;$('aRun').disabled=false;PLAY.playing=true;resetPlayback();renderChips();if(UI.tab==='veri')toast('✓ Kaydedildi, simülasyon yeni verilerle güncellendi');else renderDrawer();renderTL();save()},500);
+}
+let deb=0;const rerun=()=>{clearTimeout(deb);deb=setTimeout(runAll,250)};
+function boss(){
+ const base=simulate(D,{},UI.stress,1200,11);BOSS={};
+ const sc=MIT.map(m=>{const r=simulate(D,{[m.id]:true},UI.stress,1200,11);const dP=base.pNeg-r.pNeg,dC=r.band[11].p50-base.band[11].p50;BOSS[m.id]=`${dP>0?'−':'+'}${(Math.abs(dP)*100).toLocaleString('tr-TR',{maximumFractionDigits:1})} puan risk<br>${dC>=0?'+':''}${tl(dC)} nakit`;return{m,dP,dC}}).sort((a,b2)=>b2.dP-a.dP||b2.dC-a.dC);
+ UI.tab='kararlar';openDrawer();
+ const top=sc.filter(s=>s.dP>0||s.dC>0).slice(0,3);
+ $('dbody').insertAdjacentHTML('afterbegin',`<div class="risk" style="grid-template-columns:30px minmax(0,1fr)"><span data-av="6"></span><div><b>Yönetici önerisi</b><small>${top.length?'Nakit sıkışma riskini en çok düşüren önlemler: '+top.map(s=>'„'+s.m.t+'”').join(', ')+'.':'Hiçbir önlem bu senaryoda riski anlamlı düşürmüyor.'} Her önlem tek başına 1.200 senaryoda denendi; sağdaki değerler önlemsiz duruma göre fark.</small></div></div>`);fillAv();
+ const so=ENT[6];if(so){so.tasks=[];so.cur=null;goto(so,SPOTS.board[0],SPOTS.board[1]);say(so,top.length?'Önerim: '+top[0].m.t:'Önlemlerin hepsi pahalı geldi',2.6,'ok');goto(so,HOME[6][0],HOME[6][1])}
+}
+
+/* ============ events ============ */
+function openDrawer(){$('drawer').classList.remove('closed');renderDrawer();setTimeout(fit,50)}
+document.querySelector('.tabs').addEventListener('click',e=>{const bt=e.target.closest('[data-t]');if(bt){UI.tab=bt.dataset.t;if(UI.tab!=='riskler')UI.sel=-1;renderDrawer()}});
+$('dClose').onclick=()=>{$('drawer').classList.add('closed');setTimeout(fit,50)};
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)selectAgent(+c.dataset.i)});
+function selectAgent(i){UI.sel=i;UI.tab=i===6?'ozet':'riskler';renderChips();openDrawer();const e=ENT[i];const r=REG.find(x=>x.ag===i);if(e&&!busy(e))say(e,i===6?'Ay sonu raporları bende':r?r.ev[0].replace(/<[^>]+>/g,''):'Hazırım',2.4,'')}
+$('aRun').onclick=runAll;
+$('aBrief').onclick=()=>{UI.tab='ozet';UI.sel=-1;openDrawer();const so=ENT[6];if(so){so.tasks=[];so.cur=null;goto(so,SPOTS.board[0],SPOTS.board[1]);const top=REG.filter(r=>r.c!=='nakit')[0];say(so,top?'Bugün dikkat: '+top.t+' ('+tl(top.el)+')':'Her şey yolunda',2.4,top&&top.sev?'warn':'ok');goto(so,HOME[6][0],HOME[6][1])}};
+$('aBoss').onclick=boss;
+$('aDrop').onclick=()=>$('file').click();$('wsBtn').onclick=()=>{UI.tab='veri';openDrawer()};$('srcBtn').onclick=()=>{UI.tab='kaynak';openDrawer()};
+$('play').onclick=()=>{if(PLAY.done){PLAY.playing=true;resetPlayback();return}PLAY.playing=!PLAY.playing;if(PLAY.playing)PLAY.t0=performance.now()/1000-(PLAY.dur/PLAY.spd)*.5;$('play').textContent=PLAY.playing?'❚❚':'▶'};
+$('months').addEventListener('click',e=>{const bt=e.target.closest('[data-m]');if(bt&&RES)jump(+bt.dataset.m)});
+function jump(m){ENT.forEach(x=>{if(!x.leaving){x.tasks=[];x.cur=null;x.path=[];x.bub=null;x.x=x.hx;x.y=x.hy}});PLAY.done=false;startMonth(m,performance.now()/1000)}
+$('scen').addEventListener('click',e=>{const bt=e.target.closest('[data-s]');if(!bt)return;PLAY.scen=bt.dataset.s;document.querySelectorAll('#scen button').forEach(x=>x.classList.toggle('on',x===bt));PLAY.playing=true;resetPlayback();renderTL();if(UI.tab==='ozet')renderDrawer()});
+$('spd').addEventListener('click',e=>{const bt=e.target.closest('[data-v]');if(!bt)return;PLAY.spd=+bt.dataset.v;document.querySelectorAll('#spd button').forEach(x=>x.classList.toggle('on',x===bt))});
+$('dbody').addEventListener('click',async e=>{const t=e.target;
+ const li=t.closest('#plog li[data-m]');if(li){jump(+li.dataset.m);return}
+ if(t.dataset.m){UI.mit[t.dataset.m]=!UI.mit[t.dataset.m];rerun();return}
+ if(t.id==='allR'){UI.sel=-1;renderChips();renderDrawer();return}
+ if(t.id==='pick'){$('file').click();return}
+ if(t.id==='fresh'){D={ad:'Şirketim',ayarlar:{...SAMPLE.ayarlar,nakit:0,kredi_bakiye:0,anapara_ay:0,personel_ay:0},aylik:Array.from({length:12},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-12+i);return{ay:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),gelir:0,smm:0,gider:0}}),musteriler:[{ad:'',yillik:0,pb:'TRY',vade:60,geciken:0,gecikme_gun:0}],tedarikciler:[{ad:'',yillik:0,pb:'TRY',ulke:'Türkiye',alternatif:'Var'}],personel:[],bt:{...SAMPLE.bt}};$('wsName').textContent=D.ad;msg('Boş şablon hazır. Önce son 12 ayın gelir, SMM ve gider rakamlarını, sonra müşterileri ve tedarikçileri gir. Simülasyon gelir girilen aylarla çalışır.');renderDrawer();const f=document.querySelector('[data-name]');if(f){f.focus();f.select()}save();return}
+ if(t.id==='pAdd'||t.id==='pRep'){pasteRows(t.id==='pRep');return}
+ if(t.id==='rst'){D=JSON.parse(JSON.stringify(SAMPLE));$('wsName').textContent=D.ad;renderDrawer();rerun();return}
+ if(t.id==='cpy'){try{await navigator.clipboard.writeText(JSON.stringify(D,null,1));msg('Veri JSON olarak kopyalandı.')}catch(x){msg('Kopyalanamadı; tarayıcı izin vermedi.',1)}return}
+ if(t.id==='tpl'){try{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(Object.entries(D.ayarlar).map(([anahtar,deger])=>({anahtar,deger}))),'Ayarlar');[['aylik','Aylik'],['musteriler','Musteriler'],['tedarikciler','Tedarikciler'],['personel','Personel']].forEach(([k,n])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(D[k]),n));XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(Object.entries(D.bt).map(([anahtar,deger])=>({anahtar,deger}))),'BT');XLSX.writeFile(wb,'rabbitbots-sablon.xlsx');msg('Şablon indirildi.')}catch(x){msg('Bu önizlemede indirme engelli olabilir. Sayfayı GitHub linkinden açınca çalışır; ya da "Veriyi JSON kopyala"yı kullan.',1)}return}
+ if(t.dataset.add){const k=t.dataset.add,tmp={aylik:{ay:'',gelir:0,smm:0,gider:0},musteriler:{ad:'Yeni müşteri',yillik:0,pb:'TRY',vade:60,geciken:0,gecikme_gun:0},tedarikciler:{ad:'Yeni tedarikçi',yillik:0,pb:'TRY',ulke:'Türkiye',alternatif:'Var'},personel:{rol:'Yeni rol',maas:0,kritiklik:3,yedek:'Var'}}[k];D[k].push(tmp);renderDrawer();const ins=document.querySelectorAll(`[data-tb="${k}"][data-i="${D[k].length-1}"]`);if(ins[0]){ins[0].focus();ins[0].select&&ins[0].select();ins[0].scrollIntoView({block:'center'})}return}
+ const del=t.closest('[data-del]');if(del){D[del.dataset.del].splice(+del.dataset.i,1);renderDrawer();rerun()}});
+$('dbody').addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.mit){UI.mit[t.dataset.mit]=t.checked;rerun();return}
+ if(t.dataset.st){UI.stress[t.dataset.st]=t.checked;rerun();return}
+ if(t.hasAttribute('data-name')){D.ad=t.value.trim()||'Şirket';$('wsName').textContent=D.ad;save();return}
+ if(t.dataset.set){D.ayarlar[t.dataset.set]=num(t.value);rerun();return}
+ if(t.dataset.bt){D.bt[t.dataset.bt]=num(t.value);rerun();return}
+ if(t.dataset.tb){const row=D[t.dataset.tb][+t.dataset.i],k=t.dataset.k;row[k]=typeof SAMPLE[t.dataset.tb][0][k]==='number'?num(t.value):t.value;rerun()}});
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+const COLS={aylik:['ay','gelir','smm','gider'],musteriler:['ad','yillik','pb','vade','geciken','gecikme_gun'],tedarikciler:['ad','yillik','pb','ulke','alternatif'],personel:['rol','maas','kritiklik','yedek']};
+function pasteRows(replace){const txt=$('pTxt').value.trim(),want=$('pTbl').value;if(!txt){msg('Önce Excel\'den kopyaladığın satırları kutuya yapıştır.',1);return}
+ let rows=parseCSV(txt),res=null;
+ if(want==='auto')res=guessTable(rows);else{const m=mapRows(rows,want);if(m)res=[want,m]}
+ if(!res&&want!=='auto'){const all=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim()),sep=all[0].includes('\t')?'\t':(all[0].match(/;/g)||[]).length>(all[0].match(/,/g)||[]).length?';':',';const ks=COLS[want];const out=all.map(l=>{const v=l.split(sep),o={};ks.forEach((k,i)=>{const d=SAMPLE[want][0][k];o[k]=typeof d==='number'?num(v[i]):String(v[i]??d).trim()});return o}).filter(o=>Object.values(o).some(v=>v!==''&&v!==0));if(out.length)res=[want,out]}
+ if(!res){msg('Tabloyu tanıyamadım. Yukarıdan hangi tablo olduğunu seç ya da başlık satırını da kopyala.',1);return}
+ const [k,list]=res;D[k]=replace?list:D[k].filter(r=>Object.values(r).some(v=>v!==''&&v!==0)).concat(list);msg(`${list.length} satır ${{aylik:'aylık gelir tablosuna',musteriler:'müşterilere',tedarikciler:'tedarikçilere',personel:'kilit personele'}[k]} ${replace?'yazıldı':'eklendi'}.`);$('pTxt').value='';renderDrawer();rerun()}
+function msg(s,bad){UI.lastMsg=s;UI.lastBad=!!bad;const m=$('msg');if(!m)return;m.style.display='block';m.style.color=bad?'var(--rose)':'var(--ink)';m.textContent=s}
+
+/* ============ import ============ */
+const MAPS={aylik:{ay:['ay','tarih','donem','dönem','month'],gelir:['gelir','ciro','satis','satış','revenue'],smm:['smm','satilan malin maliyeti','maliyet','cogs'],gider:['gider','faaliyet gideri','opex','giderler']},
+ musteriler:{ad:['ad','müşteri','musteri','customer','unvan'],yillik:['yillik','yıllık','yillik_ciro','ciro','yıllık ciro'],pb:['pb','para','para birimi','currency'],vade:['vade','vade_gun','vade gün'],geciken:['geciken','gecikmis','gecikmiş','vadesi gecen'],gecikme_gun:['gecikme_gun','gecikme gün','gecikme']},
+ tedarikciler:{ad:['ad','tedarikçi','tedarikci','supplier'],yillik:['yillik','yıllık','yillik_alim','alım','alim'],pb:['pb','para','para birimi'],ulke:['ulke','ülke','country'],alternatif:['alternatif','yedek']},
+ personel:{rol:['rol','pozisyon','görev','gorev'],maas:['maas','maaş','maliyet'],kritiklik:['kritiklik','kritik'],yedek:['yedek','yedeği','yedegi']}};
+const norm=s=>String(s).toLowerCase().trim().replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c');
+function mapRows(rows,table){const M=MAPS[table];if(!rows.length)return null;const heads=Object.keys(rows[0]);const pick={};Object.keys(M).forEach(k=>{const hh=heads.find(x=>M[k].map(norm).includes(norm(x)));if(hh)pick[k]=hh});
+ if(!Object.keys(M).slice(0,2).every(k=>pick[k]))return null;
+ return rows.map(r=>{const o={};Object.keys(M).forEach(k=>{let v=pick[k]?r[pick[k]]:SAMPLE[table][0][k];if(v instanceof Date)v=v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0');o[k]=typeof SAMPLE[table][0][k]==='number'?num(v):String(v??'').trim()});return o}).filter(o=>Object.values(o).some(v=>v!==''&&v!==0))}
+function guessTable(rows){for(const t of ['aylik','musteriler','tedarikciler','personel']){const m=mapRows(rows,t);if(m)return[t,m]}return null}
+function kv(rows,target){rows.forEach(r=>{const k=Object.values(r)[0],v=Object.values(r)[1];const key=Object.keys(target).find(x=>norm(x)===norm(k));if(key)target[key]=num(v)})}
+function parseCSV(txt){const first=txt.split('\n')[0];const sep=first.includes('\t')?'\t':(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';const lines=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());const split=l=>{const o=[];let c='',q=false;for(const ch of l){if(ch==='"'){q=!q;continue}if(ch===sep&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o};const hd=split(lines[0]);return lines.slice(1).map(l=>{const v=split(l),o={};hd.forEach((h2,i)=>o[h2.trim()]=v[i]);return o})}
+async function importFiles(files){const done=[],fail=[];
+ for(const f of files){try{const name=f.name.toLowerCase();
+  if(name.endsWith('.json')){const j=JSON.parse(await f.text());['aylik','musteriler','tedarikciler','personel'].forEach(k=>{if(Array.isArray(j[k])){const m=mapRows(j[k],k);if(m)D[k]=m}});if(j.ayarlar)Object.assign(D.ayarlar,j.ayarlar);if(j.bt)Object.assign(D.bt,j.bt);if(j.ad)D.ad=String(j.ad);done.push(f.name);continue}
+  if(name.endsWith('.csv')){const rows=parseCSV(await f.text());const gg=guessTable(rows);if(gg){D[gg[0]]=gg[1];done.push(f.name+' → '+gg[0])}else fail.push(f.name);continue}
+  if(/\.xlsx?$/.test(name)){if(!window.XLSX)throw new Error('Excel kütüphanesi yüklenemedi');const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});wb.SheetNames.forEach(sn=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:''});const n=norm(sn);if(n.startsWith('ayar'))kv(rows,D.ayarlar);else if(n==='bt'||n.startsWith('guven'))kv(rows,D.bt);else{const gg=guessTable(rows);if(gg){D[gg[0]]=gg[1];done.push(f.name+' / '+sn+' → '+gg[0])}}});continue}
+  fail.push(f.name)}catch(x){fail.push(f.name+' ('+x.message+')')}}
+ $('wsName').textContent=D.ad;UI.tab='veri';openDrawer();msg((done.length?'Yüklendi: '+done.join(', ')+'. ':'')+(fail.length?'Okunamadı: '+fail.join(', ')+'. Başlıkları şablondakiyle karşılaştır.':''),!done.length);runAll()}
+$('file').onchange=e=>{if(e.target.files.length)importFiles([...e.target.files]);e.target.value=''};
+const stg=$('stage');let dragN=0;
+stg.addEventListener('dragenter',e=>{e.preventDefault();dragN++;$('drop').classList.add('on')});
+stg.addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('drop').classList.remove('on')}});
+stg.addEventListener('dragover',e=>e.preventDefault());
+stg.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('drop').classList.remove('on');if(e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.key==='Escape')$('dClose').click()});
+
+/* ============ boot ============ */
+$('wsName').textContent=D.ad;
+loadSprites(()=>{buildAgentSprites();drawBG();initEnts();fit();renderChips();runAll();requestAnimationFrame(loop);setInterval(drawBG,60000)});
 }
 </script>
 </body>
