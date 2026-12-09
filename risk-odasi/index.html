@@ -116,12 +116,16 @@ button{cursor:pointer;border:0}
    <div class="seg" id="spd" role="group" aria-label="Hız"><button data-v="1" class="on" type="button">1×</button><button data-v="2" type="button">2×</button><button data-v="4" type="button">4×</button></div>
   </div>
   <div class="drop" id="drop">CSV, Excel veya JSON dosyanı bırak</div>
+  <div class="toast" id="toast"></div>
   <input type="file" id="file" accept=".csv,.xlsx,.xls,.json" multiple hidden>
  </main>
 
 <style>
 .drawer{width:430px;background:var(--sheet);display:flex;flex-direction:column;min-height:0;border-radius:20px 0 0 0}
 .drawer.closed{width:0;overflow:hidden}
+@media(min-width:901px){.drawer.wide{width:min(620px,48vw)}}
+.tbl td.r input{min-width:104px}
+.tbl input[type=month]{min-width:130px;color-scheme:dark}
 .tabs{display:flex;gap:4px;padding:12px 12px 6px;align-items:center;flex-wrap:wrap}
 .tabs button{background:transparent;border-radius:10px;padding:6px 10px;font-size:12.5px;color:var(--dim)}
 .tabs button.on{background:var(--t2);color:var(--ink)}
@@ -172,6 +176,13 @@ button{cursor:pointer;border:0}
 .tbl input:focus,.tbl select:focus{background:var(--t3)}
 .tbl td.r input{text-align:right}
 .tbl .del{background:transparent;color:var(--faint);padding:2px 6px}
+.paste{background:var(--t1);border-radius:14px;padding:12px;margin-bottom:10px;display:grid;gap:7px}
+.paste small{color:var(--dim);font-size:11.5px}
+.paste textarea,.paste select{width:100%;background:var(--t3);border:0;border-radius:9px;padding:8px;font:12px/1.4 ui-monospace,monospace;color:var(--ink);resize:vertical}
+.paste select{font-family:inherit}
+.btn2.hi{background:var(--snow);color:#000}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--snow);color:#000;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:12px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
 .msg{font-size:12px;padding:9px 11px;border-radius:12px;background:var(--t2);margin-bottom:10px;display:none}
 .src{display:grid;gap:6px;font-size:12.5px}
 .src div{padding:10px 12px;background:var(--t1);border-radius:13px}
@@ -508,6 +519,7 @@ function fan(){const s=$('fan');if(!s||!RES)return;const Wd=s.clientWidth,Hd=s.c
  ${[0,3,6,9,12].map(i=>`<text x="${X(i)}" y="${Hd-6}" text-anchor="middle">${i===0?'Bugün':AYLAR[(RES.X.lastM+i)%12]}</text>`).join('')}`}
 function renderDrawer(){
  document.querySelectorAll('.tabs [data-t]').forEach(bt=>bt.classList.toggle('on',bt.dataset.t===UI.tab));
+ const wide=UI.tab==='veri';if($('drawer').classList.contains('wide')!==wide){$('drawer').classList.toggle('wide',wide);setTimeout(fit,30)}
  const el=$('dbody');let h='';
  if(UI.tab==='ozet'){
   if(!RES){el.innerHTML='<p class="lede">Simülasyon hazırlanıyor…</p>';return}
@@ -532,12 +544,13 @@ function renderDrawer(){
   <p class="note">Maliyetler ve etki oranları varsayımdır; Kaynaklar sekmesinde listelenir.</p>`;
  }
  if(UI.tab==='veri'){
-  const A=D.ayarlar,cols=(rows,def)=>`<div class="tbl"><table><thead><tr>${def.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${def.map(c=>`<td class="${c[2]==='n'?'r':''}">${c[2]==='s'?`<select data-tb="${c[3]}" data-i="${i}" data-k="${c[0]}">${c[4].map(o=>`<option ${r[c[0]]===o?'selected':''}>${o}</option>`).join('')}</select>`:`<input data-tb="${c[3]}" data-i="${i}" data-k="${c[0]}" value="${c[2]==='n'?fmtIn(r[c[0]]):esc(r[c[0]])}" ${c[2]==='n'?'inputmode="decimal"':''}>`}</td>`).join('')}<td><button type="button" class="del" data-del="${def[0][3]}" data-i="${i}" title="Sil">✕</button></td></tr>`).join('')}</tbody></table></div><button type="button" class="btn2" data-add="${def[0][3]}">＋ Satır ekle</button>`;
+  const A=D.ayarlar,cols=(rows,def)=>`<div class="tbl"><table><thead><tr>${def.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${def.map(c=>`<td class="${c[2]==='n'?'r':''}">${c[2]==='s'?`<select data-tb="${c[3]}" data-i="${i}" data-k="${c[0]}">${c[4].map(o=>`<option ${r[c[0]]===o?'selected':''}>${o}</option>`).join('')}</select>`:`<input data-tb="${c[3]}" data-i="${i}" data-k="${c[0]}" ${c[2]==='m'?'type="month"':''} value="${c[2]==='n'?fmtIn(r[c[0]]):esc(r[c[0]])}" ${c[2]==='n'?'inputmode="decimal" placeholder="0"':''}>`}</td>`).join('')}<td><button type="button" class="del" data-del="${def[0][3]}" data-i="${i}" title="Sil">✕</button></td></tr>`).join('')}</tbody></table></div><button type="button" class="btn2" data-add="${def[0][3]}">＋ Satır ekle</button>`;
   h+=`<h2>${esc(D.ad)}</h2><p class="lede">Bu veriler simülasyonun tek girdisi. Hücreleri düzenle ya da dosya yükle; ofis yeni rakamlarla yeniden oynar.</p>
   <div class="msg" id="msg" style="${UI.lastMsg?'display:block;color:'+(UI.lastBad?'var(--rose)':'var(--ink)'):''}">${esc(UI.lastMsg||'')}</div>
-  <div class="dz">Excel (sayfalar: Ayarlar, Aylik, Musteriler, Tedarikciler, Personel, BT), CSV veya JSON<br><button type="button" class="btn2" id="pick">Dosya seç</button><button type="button" class="btn2" id="tpl">Excel şablonu indir</button><button type="button" class="btn2" id="cpy">Veriyi JSON kopyala</button><button type="button" class="btn2" id="rst">Örnek şirkete dön</button></div>
+  <div class="dz">Excel (sayfalar: Ayarlar, Aylik, Musteriler, Tedarikciler, Personel, BT), CSV veya JSON<br><button type="button" class="btn2" id="pick">Dosya seç</button><button type="button" class="btn2" id="tpl">Excel şablonu indir</button><button type="button" class="btn2" id="cpy">Veriyi JSON kopyala</button><button type="button" class="btn2" id="rst">Örnek şirkete dön</button><button type="button" class="btn2 hi" id="fresh">Kendi şirketimi sıfırdan gir</button></div>
+  <div class="paste"><b>Excel'den kopyala, buraya yapıştır</b><small>Excel'de tabloyu başlıklarıyla birlikte seç, Ctrl+C, sonra aşağıya Ctrl+V. Başlık yoksa sütun sırası: seçtiğin tablonun sütunlarıyla aynı olmalı.</small><select id="pTbl"><option value="auto">Tabloyu otomatik bul</option><option value="aylik">Aylık gelir tablosu</option><option value="musteriler">Müşteriler</option><option value="tedarikciler">Tedarikçiler</option><option value="personel">Kilit personel</option></select><textarea id="pTxt" rows="4" placeholder="Müşteri&#9;Yıllık ciro&#9;Para&#9;Vade gün&#10;Atlas Perakende&#9;126.000.000&#9;TRY&#9;90"></textarea><div><button type="button" class="btn2 hi" id="pAdd">Ekle</button><button type="button" class="btn2" id="pRep">Tablonun yerine koy</button></div></div>
   <div class="h3">Şirket adı</div><div class="tbl"><input data-name value="${esc(D.ad)}" style="font-size:13px"></div>
-  <div class="h3">Aylık gelir tablosu (son 12 ay, ₺)</div>${cols(D.aylik,[['ay','Ay (YYYY-AA)','t','aylik'],['gelir','Gelir','n','aylik'],['smm','SMM','n','aylik'],['gider','Faaliyet gideri','n','aylik']])}
+  <div class="h3">Aylık gelir tablosu (son 12 ay, ₺)</div>${cols(D.aylik,[['ay','Ay','m','aylik'],['gelir','Gelir','n','aylik'],['smm','SMM','n','aylik'],['gider','Faaliyet gideri','n','aylik']])}
   <div class="h3">Müşteriler</div>${cols(D.musteriler,[['ad','Müşteri','t','musteriler'],['yillik','Yıllık ciro ₺','n','musteriler'],['pb','Para','s','musteriler',['TRY','EUR','USD']],['vade','Vade gün','n','musteriler'],['geciken','Geciken ₺','n','musteriler'],['gecikme_gun','Gecikme gün','n','musteriler']])}
   <div class="h3">Tedarikçiler</div>${cols(D.tedarikciler,[['ad','Tedarikçi','t','tedarikciler'],['yillik','Yıllık alım ₺','n','tedarikciler'],['pb','Para','s','tedarikciler',['TRY','EUR','USD']],['ulke','Ülke','t','tedarikciler'],['alternatif','Alternatif','s','tedarikciler',['Var','Yok']]])}
   <div class="h3">Kilit personel</div>${cols(D.personel,[['rol','Rol','t','personel'],['maas','Aylık maliyet ₺','n','personel'],['kritiklik','Kritiklik 1–5','n','personel'],['yedek','Yedeği','s','personel',['Var','Yok']]])}
@@ -557,12 +570,12 @@ new ResizeObserver(()=>fan()).observe($('dbody'));
 
 /* ============ run control ============ */
 function runAll(){
- if(running)return;running=true;$('aRun').disabled=true;renderChips();
+ if(running)return;if(!D.aylik.some(r=>r.gelir>0)){toast('Simülasyon için en az bir ayın gelirini gir');return}running=true;$('aRun').disabled=true;renderChips();
  ENT.forEach(e=>{if(!e.npc&&!e.gone){e.tasks=[];e.cur=null;e.path=[];say(e,'Hesaplıyorum…',.9)}});
  setTimeout(()=>{
   BASE=Object.values(UI.mit).some(Boolean)?simulate(D,{},UI.stress,UI.runs):null;
   RES=simulate(D,UI.mit,UI.stress,UI.runs,7,true);if(!BASE)BASE=RES;REG=register(RES);
-  running=false;$('aRun').disabled=false;PLAY.playing=true;resetPlayback();renderChips();renderDrawer();renderTL();save()},500);
+  running=false;$('aRun').disabled=false;PLAY.playing=true;resetPlayback();renderChips();if(UI.tab==='veri')toast('✓ Kaydedildi, simülasyon yeni verilerle güncellendi');else renderDrawer();renderTL();save()},500);
 }
 let deb=0;const rerun=()=>{clearTimeout(deb);deb=setTimeout(runAll,250)};
 function boss(){
@@ -594,10 +607,12 @@ $('dbody').addEventListener('click',async e=>{const t=e.target;
  if(t.dataset.m){UI.mit[t.dataset.m]=!UI.mit[t.dataset.m];rerun();return}
  if(t.id==='allR'){UI.sel=-1;renderChips();renderDrawer();return}
  if(t.id==='pick'){$('file').click();return}
+ if(t.id==='fresh'){D={ad:'Şirketim',ayarlar:{...SAMPLE.ayarlar,nakit:0,kredi_bakiye:0,anapara_ay:0,personel_ay:0},aylik:Array.from({length:12},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-12+i);return{ay:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),gelir:0,smm:0,gider:0}}),musteriler:[{ad:'',yillik:0,pb:'TRY',vade:60,geciken:0,gecikme_gun:0}],tedarikciler:[{ad:'',yillik:0,pb:'TRY',ulke:'Türkiye',alternatif:'Var'}],personel:[],bt:{...SAMPLE.bt}};$('wsName').textContent=D.ad;msg('Boş şablon hazır. Önce son 12 ayın gelir, SMM ve gider rakamlarını, sonra müşterileri ve tedarikçileri gir. Simülasyon gelir girilen aylarla çalışır.');renderDrawer();const f=document.querySelector('[data-name]');if(f){f.focus();f.select()}save();return}
+ if(t.id==='pAdd'||t.id==='pRep'){pasteRows(t.id==='pRep');return}
  if(t.id==='rst'){D=JSON.parse(JSON.stringify(SAMPLE));$('wsName').textContent=D.ad;renderDrawer();rerun();return}
  if(t.id==='cpy'){try{await navigator.clipboard.writeText(JSON.stringify(D,null,1));msg('Veri JSON olarak kopyalandı.')}catch(x){msg('Kopyalanamadı; tarayıcı izin vermedi.',1)}return}
  if(t.id==='tpl'){try{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(Object.entries(D.ayarlar).map(([anahtar,deger])=>({anahtar,deger}))),'Ayarlar');[['aylik','Aylik'],['musteriler','Musteriler'],['tedarikciler','Tedarikciler'],['personel','Personel']].forEach(([k,n])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(D[k]),n));XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(Object.entries(D.bt).map(([anahtar,deger])=>({anahtar,deger}))),'BT');XLSX.writeFile(wb,'rabbitbots-sablon.xlsx');msg('Şablon indirildi.')}catch(x){msg('Bu önizlemede indirme engelli olabilir. Sayfayı GitHub linkinden açınca çalışır; ya da "Veriyi JSON kopyala"yı kullan.',1)}return}
- if(t.dataset.add){const k=t.dataset.add,tmp={aylik:{ay:'',gelir:0,smm:0,gider:0},musteriler:{ad:'Yeni müşteri',yillik:0,pb:'TRY',vade:60,geciken:0,gecikme_gun:0},tedarikciler:{ad:'Yeni tedarikçi',yillik:0,pb:'TRY',ulke:'Türkiye',alternatif:'Var'},personel:{rol:'Yeni rol',maas:0,kritiklik:3,yedek:'Var'}}[k];D[k].push(tmp);renderDrawer();return}
+ if(t.dataset.add){const k=t.dataset.add,tmp={aylik:{ay:'',gelir:0,smm:0,gider:0},musteriler:{ad:'Yeni müşteri',yillik:0,pb:'TRY',vade:60,geciken:0,gecikme_gun:0},tedarikciler:{ad:'Yeni tedarikçi',yillik:0,pb:'TRY',ulke:'Türkiye',alternatif:'Var'},personel:{rol:'Yeni rol',maas:0,kritiklik:3,yedek:'Var'}}[k];D[k].push(tmp);renderDrawer();const ins=document.querySelectorAll(`[data-tb="${k}"][data-i="${D[k].length-1}"]`);if(ins[0]){ins[0].focus();ins[0].select&&ins[0].select();ins[0].scrollIntoView({block:'center'})}return}
  const del=t.closest('[data-del]');if(del){D[del.dataset.del].splice(+del.dataset.i,1);renderDrawer();rerun()}});
 $('dbody').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.mit){UI.mit[t.dataset.mit]=t.checked;rerun();return}
@@ -606,6 +621,14 @@ $('dbody').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.set){D.ayarlar[t.dataset.set]=num(t.value);rerun();return}
  if(t.dataset.bt){D.bt[t.dataset.bt]=num(t.value);rerun();return}
  if(t.dataset.tb){const row=D[t.dataset.tb][+t.dataset.i],k=t.dataset.k;row[k]=typeof SAMPLE[t.dataset.tb][0][k]==='number'?num(t.value):t.value;rerun()}});
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+const COLS={aylik:['ay','gelir','smm','gider'],musteriler:['ad','yillik','pb','vade','geciken','gecikme_gun'],tedarikciler:['ad','yillik','pb','ulke','alternatif'],personel:['rol','maas','kritiklik','yedek']};
+function pasteRows(replace){const txt=$('pTxt').value.trim(),want=$('pTbl').value;if(!txt){msg('Önce Excel\'den kopyaladığın satırları kutuya yapıştır.',1);return}
+ let rows=parseCSV(txt),res=null;
+ if(want==='auto')res=guessTable(rows);else{const m=mapRows(rows,want);if(m)res=[want,m]}
+ if(!res&&want!=='auto'){const all=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim()),sep=all[0].includes('\t')?'\t':(all[0].match(/;/g)||[]).length>(all[0].match(/,/g)||[]).length?';':',';const ks=COLS[want];const out=all.map(l=>{const v=l.split(sep),o={};ks.forEach((k,i)=>{const d=SAMPLE[want][0][k];o[k]=typeof d==='number'?num(v[i]):String(v[i]??d).trim()});return o}).filter(o=>Object.values(o).some(v=>v!==''&&v!==0));if(out.length)res=[want,out]}
+ if(!res){msg('Tabloyu tanıyamadım. Yukarıdan hangi tablo olduğunu seç ya da başlık satırını da kopyala.',1);return}
+ const [k,list]=res;D[k]=replace?list:D[k].filter(r=>Object.values(r).some(v=>v!==''&&v!==0)).concat(list);msg(`${list.length} satır ${{aylik:'aylık gelir tablosuna',musteriler:'müşterilere',tedarikciler:'tedarikçilere',personel:'kilit personele'}[k]} ${replace?'yazıldı':'eklendi'}.`);$('pTxt').value='';renderDrawer();rerun()}
 function msg(s,bad){UI.lastMsg=s;UI.lastBad=!!bad;const m=$('msg');if(!m)return;m.style.display='block';m.style.color=bad?'var(--rose)':'var(--ink)';m.textContent=s}
 
 /* ============ import ============ */
@@ -619,7 +642,7 @@ function mapRows(rows,table){const M=MAPS[table];if(!rows.length)return null;con
  return rows.map(r=>{const o={};Object.keys(M).forEach(k=>{let v=pick[k]?r[pick[k]]:SAMPLE[table][0][k];if(v instanceof Date)v=v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0');o[k]=typeof SAMPLE[table][0][k]==='number'?num(v):String(v??'').trim()});return o}).filter(o=>Object.values(o).some(v=>v!==''&&v!==0))}
 function guessTable(rows){for(const t of ['aylik','musteriler','tedarikciler','personel']){const m=mapRows(rows,t);if(m)return[t,m]}return null}
 function kv(rows,target){rows.forEach(r=>{const k=Object.values(r)[0],v=Object.values(r)[1];const key=Object.keys(target).find(x=>norm(x)===norm(k));if(key)target[key]=num(v)})}
-function parseCSV(txt){const first=txt.split('\n')[0];const sep=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';const lines=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());const split=l=>{const o=[];let c='',q=false;for(const ch of l){if(ch==='"'){q=!q;continue}if(ch===sep&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o};const hd=split(lines[0]);return lines.slice(1).map(l=>{const v=split(l),o={};hd.forEach((h2,i)=>o[h2.trim()]=v[i]);return o})}
+function parseCSV(txt){const first=txt.split('\n')[0];const sep=first.includes('\t')?'\t':(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';const lines=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());const split=l=>{const o=[];let c='',q=false;for(const ch of l){if(ch==='"'){q=!q;continue}if(ch===sep&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o};const hd=split(lines[0]);return lines.slice(1).map(l=>{const v=split(l),o={};hd.forEach((h2,i)=>o[h2.trim()]=v[i]);return o})}
 async function importFiles(files){const done=[],fail=[];
  for(const f of files){try{const name=f.name.toLowerCase();
   if(name.endsWith('.json')){const j=JSON.parse(await f.text());['aylik','musteriler','tedarikciler','personel'].forEach(k=>{if(Array.isArray(j[k])){const m=mapRows(j[k],k);if(m)D[k]=m}});if(j.ayarlar)Object.assign(D.ayarlar,j.ayarlar);if(j.bt)Object.assign(D.bt,j.bt);if(j.ad)D.ad=String(j.ad);done.push(f.name);continue}
