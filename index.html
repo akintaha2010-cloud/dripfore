@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mischive · Reklam AI</title>
+<meta name="claude:search" content="Mischive: reklam ve pazarlama verisini analiz eden AI paneli. Kanal bazında ROAS, kârlı ROAS ve marjinal getiri; aynı bütçeyle daha fazla kâr için bütçe dağılımı önerisi; kreatif yorgunluğu tespiti; kur, tıklama maliyeti, hesap kapanması ve ölçüm kaybı riskleriyle 12 aylık Monte Carlo tahmini. Excel'den yapıştırma, CSV/XLSX yükleme ve şablon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a calm marketing analyst: numbers first, every claim shows its basis; the monsters are only the analysts' faces
+   COLOUR OLED black + tonal tiles (DripBots Tone); accent violet #9B6BFF (Mischive); categorical dark slots for channels; status colours only for state
+   TYPE Wix Madefor Display, tabular numerals
+   LAYOUT laptop: left rail nav + main column; phone: top bar + scrolling tab row */
+:root{color-scheme:dark;--bg:#000;--t1:#141416;--t2:#1B1B1F;--t3:#242429;--line:#2a2a30;--ink:#fff;--soft:#C4C6D0;--dim:#848690;--faint:#575860;
+ --acc:#9B6BFF;--acc2:#C9B2FF;--good:#0aac23;--warn:#fbb315;--serious:#f18a59;--crit:#dc3c3d;
+ --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--neutral:#6b6d78}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:500 14px/1.55 "Wix Madefor Display",system-ui,sans-serif;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+a{color:var(--acc2)}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:18px 12px;border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 16px}
+.brand svg{width:38px;height:38px}
+.brand b{font-size:19px;font-weight:700;letter-spacing:-.3px}
+.brand small{display:block;color:var(--dim);font-size:11.5px;font-weight:500;letter-spacing:.02em}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--soft);text-align:left;width:100%}
+.nav:hover{background:var(--t1);color:var(--ink)}
+.nav.on{background:var(--t2);color:var(--ink)}
+.nav svg{width:22px;height:22px;flex:none}
+.nav em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--dim)}
+.railfoot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:10px 4px 0}
+.co{background:var(--t1);border-radius:10px;padding:9px 11px;font-size:12.5px;color:var(--dim)}
+.co b{display:block;color:var(--ink);font-size:13.5px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;padding:8px 13px;background:var(--t2);color:var(--soft);font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--t3);color:var(--ink)}
+.btn.pri{background:var(--acc);color:#120a24;font-weight:600}
+.btn.pri:hover{background:var(--acc2)}
+main{padding:26px 34px 60px;max-width:1240px;width:100%}
+.head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.head h1{margin:0;font-size:24px;font-weight:600;letter-spacing:-.3px}
+.head p{margin:4px 0 0;color:var(--dim);max-width:720px}
+.head .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--t1);border-radius:14px;padding:16px 18px}
+.card h2{margin:0 0 4px;font-size:15px;font-weight:600}
+.card .sub{margin:0 0 12px;color:var(--dim);font-size:12.5px}
+.kpi .l{color:var(--dim);font-size:12.5px}
+.kpi .v{font-size:24px;font-weight:600;letter-spacing:-.4px;margin-top:2px}
+.kpi .n{color:var(--dim);font-size:12px;margin-top:2px}
+.two{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+@media(max-width:1050px){.two{grid-template-columns:1fr}}
+.find{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:start;padding:13px 0;border-top:1px solid var(--line)}
+.find:first-of-type{border-top:0}
+.find .av svg{width:40px;height:40px}
+.find .who{font-size:12px;color:var(--dim)}
+.find .t{font-weight:600;margin:1px 0 3px}
+.find .d{color:var(--soft);font-size:13px}
+.find .imp{text-align:right}
+.find .imp b{display:block;font-size:16px}
+.find .imp span{font-size:11.5px;color:var(--dim)}
+.find .go{margin-top:6px;font-size:12.5px;color:var(--acc2);padding:0}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:20px;padding:2px 9px 2px 7px;background:var(--t3);color:var(--soft);white-space:nowrap}
+.st svg{width:12px;height:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-weight:500;color:var(--dim);text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}
+.tbl td{padding:8px;text-align:right;border-bottom:1px solid var(--line)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--soft);margin:2px 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.ln{height:2px;border-radius:1px;width:14px;vertical-align:3px}
+svg.chart{width:100%;height:auto;display:block;overflow:visible}
+svg.chart text{font:500 11px "Wix Madefor Display",system-ui,sans-serif;fill:var(--dim)}
+svg.chart .lab{fill:var(--soft)}
+#tip{position:fixed;pointer-events:none;z-index:50;background:#26262c;color:var(--ink);border-radius:9px;padding:7px 10px;font-size:12.5px;line-height:1.45;box-shadow:0 6px 24px #0008;opacity:0;transition:opacity .1s;max-width:260px}
+#tip.on{opacity:1}
+#tip b{font-weight:600}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=range]{accent-color:var(--acc);width:260px}
+.seg{display:inline-flex;background:var(--t2);border-radius:10px;padding:3px}
+.seg button{padding:5px 11px;border-radius:8px;color:var(--soft);font-size:12.5px}
+.seg button.on{background:var(--t3);color:var(--ink)}
+.mit{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.mit:first-of-type{border-top:0}
+.mit input{width:18px;height:18px;accent-color:var(--acc)}
+.mit .d{color:var(--dim);font-size:12.5px}
+.note{color:var(--dim);font-size:12px;margin-top:10px}
+.edit input,.edit select{background:var(--t2);border:0;border-radius:7px;padding:6px 8px;width:100%;text-align:right}
+.edit td{padding:4px}
+.edit td:first-child input{text-align:left;min-width:170px}.edit input[list]{text-align:left;min-width:130px}
+.edit input:focus{background:var(--t3)}
+.edit input[type=month]{color-scheme:dark;min-width:130px}
+.edit .x{color:var(--faint);padding:4px 8px;border-radius:6px}
+.edit .x:hover{color:var(--crit);background:var(--t2)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 16px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--dim)}
+.form input{background:var(--t2);border:0;border-radius:8px;padding:8px 10px}
+.sez{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.sez label{font-size:11.5px;color:var(--dim);text-align:center}
+.sez input{background:var(--t2);border:0;border-radius:7px;padding:6px 4px;width:100%;text-align:center}
+textarea{width:100%;min-height:96px;background:var(--t2);border:0;border-radius:10px;padding:10px;resize:vertical;font-size:12.5px}
+select{background:var(--t2);border:0;border-radius:8px;padding:7px 10px}
+#msg{display:none;margin-top:10px;font-size:13px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#26262c;padding:9px 16px;border-radius:12px;font-size:13px;opacity:0;transition:.2s;z-index:60}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.drop{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:70;font-size:18px}
+.drop.on{display:flex}
+.drop div{border:2px dashed var(--acc);border-radius:18px;padding:40px 60px;background:var(--t1)}
+.top{display:none}
+@media(max-width:860px){
+ .app{grid-template-columns:1fr}
+ .rail{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;overflow-x:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);background:var(--bg);gap:2px}
+ .rail .brand,.railfoot{display:none}
+ .nav{width:auto;flex:none;white-space:nowrap;padding:7px 10px}.nav em{display:none}.nav svg{width:18px;height:18px}
+ .top{display:flex;align-items:center;gap:10px;padding:12px 14px 0}
+ .top svg{width:32px;height:32px}.top b{font-size:17px}.top .btn{margin-left:auto}
+ main{padding:16px 14px 50px}
+ .find{grid-template-columns:34px minmax(0,1fr)}.find .imp{grid-column:2;text-align:left}.find .imp b{display:inline;margin-right:6px}
+ .sez{grid-template-columns:repeat(6,minmax(0,1fr))}
+ input[type=range]{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><span id="logoM"></span><b>Mischive</b><button class="btn pri" id="runM">Analiz et</button></div>
+<div class="app">
+ <nav class="rail" id="rail" aria-label="Bölümler"></nav>
+ <main id="main"></main>
+</div>
+<div id="tip" role="tooltip"></div>
+<div id="toast" role="status"></div>
+<div class="drop" id="drop"><div>Dosyayı bırak: CSV, Excel veya JSON</div></div>
+<input type="file" id="file" accept=".csv,.xlsx,.xls,.json" multiple hidden>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" async></script>
+<script>
+{
+/* ============ helpers ============ */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tl=(v,d=1)=>{const a=Math.abs(v),s=v<0?'−':'';return a>=1e9?s+'₺'+(a/1e9).toLocaleString('tr-TR',{maximumFractionDigits:2})+' mr':a>=1e6?s+'₺'+(a/1e6).toLocaleString('tr-TR',{maximumFractionDigits:d})+'M':a>=1e3?s+'₺'+Math.round(a/1e3).toLocaleString('tr-TR')+'K':s+'₺'+Math.round(a).toLocaleString('tr-TR')};
+const tlf=v=>'₺'+Math.round(v).toLocaleString('tr-TR');
+const pct=(v,d=0)=>'%'+(v*100).toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const x2=(v,d=2)=>v.toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const num=v=>{if(typeof v==='number')return v;let s=String(v??'').trim().replace(/[₺%$€\s]/g,'').replace(/TL$/i,'');if(!s)return 0;if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,'');else s=s.replace(',','.');const n=parseFloat(s);return isFinite(n)?n:0};
+const fmtIn=v=>typeof v==='number'?v.toLocaleString('tr-TR',{maximumFractionDigits:2}):esc(v);
+const AY=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+const ayAd=s=>{const [y,m]=String(s).split('-');return AY[(+m||1)-1]+' '+(y||'').slice(2)};
+const SER=['--s1','--s2','--s3','--s4','--s5','--s6'].map(v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim());
+const chCol=i=>i<SER.length?SER[i]:'#6b6d78';
+
+/* ============ monsters ============ */
+function monster(col,eye='wink',horn='#FFD27A'){
+ const dk='#17101f';const sh=`<ellipse cx="24" cy="33" rx="11" ry="7" fill="#fff" opacity=".10"/>`;
+ const eyes=eye==='one'?`<circle cx="24" cy="22" r="7.2" fill="#fff"/><circle cx="25.4" cy="22.6" r="3.4" fill="${dk}"/><circle cx="26.6" cy="21.3" r="1.1" fill="#fff"/>`
+  :eye==='two'?`<circle cx="17.5" cy="23" r="4.6" fill="#fff"/><circle cx="30.5" cy="23" r="4.6" fill="#fff"/><circle cx="18.4" cy="23.6" r="2.3" fill="${dk}"/><circle cx="31.4" cy="23.6" r="2.3" fill="${dk}"/>`
+  :eye==='sly'?`<path d="M12.6 22.6q4.9-3.4 9.8 0q-4.9 3.8-9.8 0z" fill="#fff"/><path d="M25.6 22.6q4.9-3.4 9.8 0q-4.9 3.8-9.8 0z" fill="#fff"/><circle cx="18.6" cy="22.7" r="1.9" fill="${dk}"/><circle cx="31.6" cy="22.7" r="1.9" fill="${dk}"/><path d="M12 19.2l9.4 1.6M36 19.2l-9.4 1.6" stroke="${dk}" stroke-width="1.8" stroke-linecap="round"/>`
+  :`<circle cx="17.5" cy="23" r="4.6" fill="#fff"/><circle cx="18.5" cy="23.6" r="2.3" fill="${dk}"/><circle cx="19.3" cy="22.6" r=".8" fill="#fff"/><path d="M26.2 23.6q4.3-3.6 8.6 0" stroke="${dk}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M26.4 18.8l7.6-2" stroke="${dk}" stroke-width="1.8" stroke-linecap="round"/>`;
+ return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13.2 13.5L9.4 2.8l9.6 6.6z" fill="${horn}"/><path d="M34.8 13.5l3.8-10.7-9.6 6.6z" fill="${horn}"/><path d="M24 7.5c11.6 0 18.4 8 18.4 19.2 0 11.2-7.4 17.8-18.4 17.8S5.6 37.9 5.6 26.7C5.6 15.5 12.4 7.5 24 7.5z" fill="${col}"/><path d="M5.9 29.5l-3.3 1.4 3.6 1.6M42.1 29.5l3.3 1.4-3.6 1.6" fill="${col}"/>${sh}${eyes}<path d="M14.6 30.4q9.4 9.4 18.8 0q-9.4 3.6-18.8 0z" fill="${dk}"/><path d="M18.4 31.9l1.5 3.3 1.5-2.8zM26.6 32.4l1.5 2.8 1.5-3.3z" fill="#fff"/></svg>`}
+const MON={
+ bas:{n:'Mischive',r:'Baş analist',svg:()=>monster('#9B6BFF','wink')},
+ kanal:{n:'Kanal Canavarı',r:'Kanal performansı',svg:()=>monster('#3d8ef0','two','#BFE0FF')},
+ butce:{n:'Bütçe Canavarı',r:'Bütçe dağılımı',svg:()=>monster('#f2a33a','sly','#FFE6B0')},
+ kreatif:{n:'Kreatif Canavarı',r:'Kreatif yorgunluğu',svg:()=>monster('#ef5d86','one','#FFC4D4')},
+ risk:{n:'Risk Canavarı',r:'Tahmin ve risk',svg:()=>monster('#21b58f','sly','#B4F5DF')},
+ veri:{n:'Veri Canavarı',r:'Veri ve ölçüm',svg:()=>monster('#7c7f8f','one','#D6D8E2')}};
+const IC={
+ genel:'<path d="M4 13h6v7H4zM10 4h4v16h-4zM14 9h6v11h-6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+ kanallar:'<path d="M4 6h16M4 12h11M4 18h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ butce:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 4v8l6 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+ kreatif:'<rect x="4" y="5" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 16l5-5 4 4 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+ tahmin:'<path d="M3 17l5-6 4 3 7-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 5h4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ veri:'<ellipse cx="12" cy="6" rx="7" ry="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6" fill="none" stroke="currentColor" stroke-width="1.7"/>',
+ kaynak:'<path d="M6 4h9l3 3v13H6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 11h6M9 15h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'};
+const STI={good:'<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="var(--good)"/><path d="M3.4 6.2l1.8 1.7 3.4-3.6" stroke="#000" stroke-width="1.5" fill="none"/></svg>',
+ warn:'<svg viewBox="0 0 12 12"><path d="M6 .8l5.4 10H.6z" fill="var(--warn)"/><path d="M6 4.4v3M6 8.6v.4" stroke="#000" stroke-width="1.4" stroke-linecap="round"/></svg>',
+ crit:'<svg viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="2.5" fill="var(--crit)"/><path d="M4 4l4 4M8 4l-4 4" stroke="#fff" stroke-width="1.5"/></svg>'};
+const stat=(k,t)=>`<span class="st">${STI[k]}${esc(t)}</span>`;
+
+/* ============ sample (fictional company) ============ */
+const PERF=[["2026-06", "Meta Ads", 412600.0, 46098, 1217, 1035100.0], ["2026-07", "Meta Ads", 445500.0, 52129, 1315, 1118700.0], ["2026-08", "Meta Ads", 455800.0, 52294, 1486, 1211000.0], ["2026-09", "Meta Ads", 499600.0, 53848, 1679, 1362000.0], ["2026-10", "Meta Ads", 541700.0, 59092, 2073, 1701800.0], ["2026-11", "Meta Ads", 382600.0, 35263, 2042, 1659000.0], ["2026-06", "Google Arama", 149500.0, 10738, 878, 742200.0], ["2026-07", "Google Arama", 217500.0, 15492, 1141, 983400.0], ["2026-08", "Google Arama", 181800.0, 13462, 893, 796800.0], ["2026-09", "Google Arama", 233600.0, 15821, 1231, 1067900.0], ["2026-10", "Google Arama", 162500.0, 12465, 1016, 886600.0], ["2026-11", "Google Arama", 214300.0, 12083, 1870, 1571700.0], ["2026-06", "Google PMax", 280600.0, 36789, 910, 805700.0], ["2026-07", "Google PMax", 218400.0, 25348, 768, 646300.0], ["2026-08", "Google PMax", 167700.0, 21767, 616, 501800.0], ["2026-09", "Google PMax", 200800.0, 23370, 715, 623800.0], ["2026-10", "Google PMax", 173500.0, 23324, 744, 650900.0], ["2026-11", "Google PMax", 226300.0, 23355, 1259, 1064900.0], ["2026-06", "TikTok Ads", 132900.0, 25982, 211, 172100.0], ["2026-07", "TikTok Ads", 154200.0, 32335, 211, 175100.0], ["2026-08", "TikTok Ads", 205300.0, 38679, 274, 226400.0], ["2026-09", "TikTok Ads", 151800.0, 28729, 219, 188700.0], ["2026-10", "TikTok Ads", 124500.0, 25904, 219, 191500.0], ["2026-11", "TikTok Ads", 182200.0, 31382, 389, 316500.0], ["2026-06", "Trendyol Reklam", 108100.0, 17732, 522, 438000.0], ["2026-07", "Trendyol Reklam", 137600.0, 21364, 597, 506900.0], ["2026-08", "Trendyol Reklam", 147500.0, 26016, 638, 564500.0], ["2026-09", "Trendyol Reklam", 167200.0, 29031, 786, 647200.0], ["2026-10", "Trendyol Reklam", 160800.0, 25006, 807, 712300.0], ["2026-11", "Trendyol Reklam", 187300.0, 26339, 1228, 1002500.0], ["2026-06", "Influencer", 89100.0, 12324, 291, 241100.0], ["2026-07", "Influencer", 143700.0, 20221, 306, 254800.0], ["2026-08", "Influencer", 98600.0, 14727, 243, 207400.0], ["2026-09", "Influencer", 145700.0, 20444, 330, 274300.0], ["2026-10", "Influencer", 150200.0, 22287, 378, 319200.0], ["2026-11", "Influencer", 113300.0, 14220, 439, 368200.0]];
+const SAMPLE={
+ ad:'Lavanta Kozmetik (örnek)',
+ ayarlar:{aov:850,marj:55,tekrar:1.8,nakit:3.5e6,sabit_gider_ay:900e3,usdtry:51.05,kur_beklenti_ay:1.5,kur_oynaklik:2.5,tbm_enflasyon_yil:30,fiyat_artisi_yil:25,kreatif_maliyet_ay:60e3},
+ sezon:[85,85,95,100,105,95,90,90,100,105,140,115],
+ kanallar:[['Meta Ads','USD',420e3],['Google Arama','USD',180e3],['Google PMax','USD',220e3],['TikTok Ads','USD',160e3],['Trendyol Reklam','TL',140e3],['Influencer','TL',120e3]].map(([ad,pb,butce])=>({ad,pb,butce})),
+ performans:PERF.map(([ay,kanal,harcama,tiklama,donusum,gelir])=>({ay,kanal,harcama,tiklama,donusum,gelir})),
+ kreatifler:[['UGC video – serum rutini','Meta Ads',41,4.6,1.9,1.05,140e3],['Statik – %20 indirim','Meta Ads',33,5.1,1.2,0.62,95e3],['Karusel – kış seti','Meta Ads',18,2.4,1.4,1.3,60e3],['Hook: 3 saniyede cilt','TikTok Ads',26,3.8,2.6,1.7,80e3],['Ürün feed görselleri','Google PMax',60,2.1,0.9,0.85,110e3],['Marka arama metni','Google Arama',90,1.3,7.5,7.2,70e3],['Story – sabah rutini','Influencer',12,1.8,2.2,2.1,40e3],['Sponsorlu ürün','Trendyol Reklam',45,2.0,3.1,2.9,50e3]].map(([ad,kanal,gun,frekans,ctr_ilk,ctr_son,harcama])=>({ad,kanal,gun,frekans,ctr_ilk,ctr_son,harcama}))
+};
+const SRC=[
+ ['USD/TRY','51,05','Serbest piyasa, 8 Aralık 2026 (varsayılan kur; Veri sayfasından güncelle)','https://www.ekonomist.com.tr/doviz/dolar-ve-euro-bugun-ne-kadar-8-aralik-2026-guncel-doviz-kurlari-81702'],
+ ['TÜFE, Kasım 2026','aylık %1,11 · yıllık %30,08','TÜİK, 3 Aralık 2026. Tıklama maliyeti enflasyonu varsayılanı (%30/yıl) buna dayanır.','https://www.forbes.com.tr/ekonomi/kasim-ayi-enflasyonu-yuzde-1-11-yillik-enflasyon-yuzde-30-08-oldu'],
+ ['Avrupa dijital reklam pazarı 2025','131 milyar €; Türkiye ilk 6 pazar arasında','IAB Europe AdEx Benchmark 2025','https://www.ekonomim.com/ekonomi/turkiye-avrupanin-en-buyuk-6-dijital-reklam-pazari-arasinda-haberi-905088'],
+ ['TCMB politika faizi','%36','22 Ekim 2026 PPK kararı','https://www.tcmb.gov.tr/wps/wcm/connect/tr/tcmb+tr/main+menu/duyurular/basin/2026/duy2026-45']];
+const KEY='mischive-1';
+const clone=o=>JSON.parse(JSON.stringify(o));
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||!D.performans)D=clone(SAMPLE);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const UI={page:'genel',plan:'oneri',mit:{},total:null,lastMsg:'',lastBad:false};
+
+/* ============ analysis ============ */
+function rng(seed){let s=seed>>>0||1;return()=>{s=Math.imul(s^s>>>15,1|s);s^=s+Math.imul(s^s>>>7,61|s);return((s^s>>>14)>>>0)/4294967296}}
+const gauss=r=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};
+const sezIdx=(D,ay)=>{const z=D.sezon.map(v=>num(v)||100),m=z.reduce((a,b)=>a+b,0)/12;const k=(+String(ay).split('-')[1]||1)-1;return z[k]/m};
+const PRIOR=0.7;
+function analyze(D){
+ const S=D.ayarlar,marj=num(S.marj)/100;
+ const P=D.performans.filter(r=>r.ay&&r.kanal&&num(r.harcama)>0);
+ const months=[...new Set(P.map(r=>r.ay))].sort();
+ const last3=months.slice(-3);
+ const names=[...D.kanallar.map(k=>k.ad).filter(Boolean)];P.forEach(r=>{if(!names.includes(r.kanal))names.push(r.kanal)});
+ const ch=names.map((ad,i)=>{const k=D.kanallar.find(x=>x.ad===ad)||{ad,pb:'TL',butce:0};
+  const rows=P.filter(r=>r.kanal===ad);const agg=rs=>{const o={s:0,c:0,v:0,r:0};rs.forEach(x=>{o.s+=num(x.harcama);o.c+=num(x.tiklama);o.v+=num(x.donusum);o.r+=num(x.gelir)});o.roas=o.s?o.r/o.s:0;o.proas=o.roas*marj;o.cpc=o.c?o.s/o.c:0;o.cvr=o.c?o.v/o.c:0;o.cpa=o.v?o.s/o.v:0;o.contrib=o.r*marj-o.s;return o};
+  const L=rows.filter(r=>last3.includes(r.ay)),all=agg(rows),l3=agg(L);
+  const pts=rows.filter(r=>num(r.gelir)>0).map(r=>[Math.log(num(r.harcama)),Math.log(num(r.gelir)/sezIdx(D,r.ay))]);
+  let b=PRIOR,fit='varsayım',n=pts.length;
+  if(n>=4){const mx=pts.reduce((a,p)=>a+p[0],0)/n,my=pts.reduce((a,p)=>a+p[1],0)/n;let sxx=0,sxy=0;pts.forEach(p=>{sxx+=(p[0]-mx)**2;sxy+=(p[0]-mx)*(p[1]-my)});const sd=Math.sqrt(sxx/n);
+   if(sd>0.08){const bo=Math.min(.95,Math.max(.25,sxy/sxx)),w=n/(n+4);b=w*bo+(1-w)*PRIOR;fit=n+' aylık veriden'}}
+  let num_=0,den=0;L.forEach(r=>{num_+=num(r.gelir)/sezIdx(D,r.ay);den+=Math.pow(num(r.harcama),b)});
+  const a=den?num_/den:0;
+  const cur=num(k.butce)>0?num(k.butce):(L.length?l3.s/L.length:0);
+  const maxObs=Math.max(0,...rows.map(r=>num(r.harcama)));
+  const months_=[...months].map(m=>{const r=rows.find(x=>x.ay===m);return r?{s:num(r.harcama),r:num(r.gelir)}:{s:0,r:0}});
+  return {i,ad,pb:k.pb==='USD'?'USD':'TL',a,b,fit,n,all,l3,cur,cap:Math.max(maxObs,cur)*2.2,floor:cur*.25,months:months_,trend:rows.length>=2?(()=>{const f=rows[0],g=rows[rows.length-1];return (num(g.gelir)/num(g.harcama))/(num(f.gelir)/num(f.harcama))-1})():0}});
+ const tot={s:0,r:0,c:0,v:0};ch.forEach(c=>{tot.s+=c.l3.s;tot.r+=c.l3.r;tot.c+=c.l3.c;tot.v+=c.l3.v});
+ const nm=last3.length||1;
+ const monthly=months.map(m=>{const rs=P.filter(r=>r.ay===m);return{ay:m,s:rs.reduce((a,r)=>a+num(r.harcama),0),r:rs.reduce((a,r)=>a+num(r.gelir),0)}});
+ // creatives
+ const kr=D.kreatifler.filter(k=>k.ad).map(k=>{const i0=num(k.ctr_ilk),i1=num(k.ctr_son),f=num(k.frekans),drop=i0>0?Math.max(0,1-i1/i0):0;const st=drop>=.3||f>=4.5?'crit':drop>=.15||f>=3.5?'warn':'good';return{...k,drop,f,st,waste:num(k.harcama)*drop}});
+ const fatShare={};ch.forEach(c=>{const ks=kr.filter(k=>k.kanal===c.ad),sp=ks.reduce((a,k)=>a+num(k.harcama),0),bad=ks.filter(k=>k.st==='crit').reduce((a,k)=>a+num(k.harcama),0);fatShare[c.ad]=sp?bad/sp:0});
+ return {marj,months,last3,ch,tot,nm,monthly,kr,fatShare,ltv:num(S.aov)*marj*num(S.tekrar),be:marj?1/marj:0}}
+const rev1=(c,s)=>s>0?c.a*Math.pow(s,c.b):0;
+const mrev=(c,s)=>c.a*c.b*Math.pow(Math.max(s,1),c.b-1);
+function optimize(A,total,shareCap=1){const ch=A.ch.filter(c=>c.a>0);const s=ch.map(c=>Math.min(c.floor,total/ch.length));let rem=total-s.reduce((a,b)=>a+b,0);const step=Math.max(total/400,100);
+ while(rem>1e-6){let bi=-1,bv=-1;ch.forEach((c,i)=>{if(s[i]+step>c.cap||s[i]+step>total*shareCap+1e-6)return;const v=mrev(c,s[i]+step/2);if(v>bv){bv=v;bi=i}});if(bi<0)break;const d=Math.min(step,rem);s[bi]+=d;rem-=d}
+ const out={};ch.forEach((c,i)=>out[c.ad]=s[i]);A.ch.forEach(c=>{if(!(c.ad in out))out[c.ad]=0});return out}
+function bestTotal(A){const ch=A.ch.filter(c=>c.a>0);const s=ch.map(c=>c.floor);const curT=A.ch.reduce((a,c)=>a+c.cur,0);const step=curT/200;let t=s.reduce((a,b)=>a+b,0);
+ while(t<curT*3){let bi=-1,bv=-1;ch.forEach((c,i)=>{if(s[i]+step>c.cap)return;const v=A.marj*mrev(c,s[i]+step/2)-1;if(v>bv){bv=v;bi=i}});if(bi<0||bv<=0)break;s[bi]+=step;t+=step}return t}
+const planRev=(A,plan)=>A.ch.reduce((a,c)=>a+rev1(c,plan[c.ad]||0),0);
+function curPlan(A){const o={};A.ch.forEach(c=>o[c.ad]=c.cur);return o}
+
+/* Monte Carlo: 12 months forward */
+const CATS={kur:{n:'Kur artışı',own:'risk',d:'USD faturalanan kanallarda aynı TL bütçe daha az tıklama alır.'},tbm:{n:'Tıklama maliyeti artışı',own:'butce',d:'Açık artırma enflasyonu ve Kasım–Aralık rekabeti.'},hesap:{n:'Reklam hesabı kapanması',own:'veri',d:'Politika ihlali ya da inceleme yüzünden bir kanal 1–2 ay durur.'},takip:{n:'Ölçüm kaybı',own:'veri',d:'Piksel bozulması, çerez/izin değişikliği ya da algoritma güncellemesi; optimizasyon körleşir.'},yorgunluk:{n:'Kreatif yorgunluğu',own:'kreatif',d:'Aynı kreatifler tekrar gösterildikçe tıklama oranı ve dönüşüm düşer.'},talep:{n:'Talep düşüşü',own:'kanal',d:'Pazar ya da sezon beklenenden zayıf geçer.'}};
+const MIT=[
+ {k:'rot',n:'Kreatif rotasyonu',d:'Yorgun kreatifleri her 2 haftada yeni setle değiştir.',cost:A=>num(D.ayarlar.kreatif_maliyet_ay)*12},
+ {k:'capi',n:'Sunucu taraflı ölçüm',d:'Meta Conversions API ve Google gelişmiş dönüşümler; ölçüm kaybının etkisini azaltır.',cost:()=>150e3},
+ {k:'cesit',n:'Kanal sınırı (%35)',d:'Hiçbir kanal bütçenin %35\'inden fazlasını almasın; hesap kapanırsa darbe küçülür.',cost:()=>0},
+ {k:'kural',n:'Zarar durdurma kuralı',d:'Bir kanalın kârlı ROAS\'ı ayda 0,8\'in altına düşerse ertesi ay bütçesini yarıya indir.',cost:()=>0},
+ {k:'kurk',n:'Kur koruması',d:'USD reklam bütçesini 3 aylık vadeli kurla sabitle (maliyet: USD harcamanın %1,5\'i).',cost:()=>0}];
+function simulate(A,plan,mit,N=2000,seed=7){
+ const S=D.ayarlar,r=rng(seed),M=12,marj=A.marj;const start=A.months.length?A.months[A.months.length-1]:'2026-11';let [y0,m0]=start.split('-').map(Number);
+ const mons=[];for(let i=1;i<=M;i++){const t=new Date(y0,m0-1+i,1);mons.push(t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0'))}
+ const pinf=num(S.fiyat_artisi_yil)/100;const drift=Math.log(1+num(S.kur_beklenti_ay)/100),vol=num(S.kur_oynaklik)/100*(mit.kurk?.4:1),infl=num(S.tbm_enflasyon_yil)/100;
+ const ch=A.ch.filter(c=>c.a>0);let P=ch.map(c=>plan[c.ad]||0);
+ if(mit.cesit){const T=P.reduce((a,b)=>a+b,0);const o=optimize(A,T,.35);const hit=P.some(v=>v>T*.35);if(hit)P=ch.map(c=>o[c.ad])}
+ const cum=Array.from({length:M},()=>new Float64Array(N)),cash=new Float64Array(N),rev=new Float64Array(N),sp=new Float64Array(N),neg=new Uint8Array(N);const loss={};Object.keys(CATS).forEach(k=>loss[k]=0);
+ const fixed=num(S.sabit_gider_ay),rotC=mit.rot?num(S.kreatif_maliyet_ay):0;
+ for(let n=0;n<N;n++){let fx=1,c=num(S.nakit),cp=0,R=0,SP=0;const susp=ch.map(()=>0),cut=ch.map(()=>1);
+  for(let m=0;m<M;m++){const mk=+mons[m].slice(5)-1;
+   fx*=Math.exp(drift+vol*gauss(r));if(r()<(mit.kurk?.015:.03))fx*=1.08;
+   const pIdx=Math.pow(1+pinf,(m+1)/12),fxR=fx/pIdx,seasC=mk===10?1.25:mk===11?1.12:1,cpcN=Math.exp(.08*gauss(r)-.0032),cpc=Math.pow(1+infl,(m+1)/12)/pIdx*seasC*cpcN;
+   const dz=Math.exp(.10*gauss(r)-.005),se=sezIdx(D,mons[m]);
+   const trk=r()<.05?(mit.capi?.93:.78):1;
+   let mr=0,ms=0;
+   ch.forEach((cc,i)=>{let s=P[i]*cut[i];const would=()=>rev1(cc,s/(cpc*(cc.pb==='USD'?fxR:1)))*se*dz;
+    if(susp[i]>0){susp[i]--;loss.hesap+=would()*marj;return}
+    if(cc.ad!=='Influencer'&&r()<.015){susp[i]=r()<.4?1:0;loss.hesap+=would()*marj*(mit.cesit?1:1);return}
+    const fxe=cc.pb==='USD'?fxR:1,eff=s/(cpc*fxe),fat=mit.rot?1:Math.pow(1-Math.min(.04,.06*(A.fatShare[cc.ad]||0)),m+1);
+    const noise=Math.exp(.12*gauss(r)-.0072);
+    const v=rev1(cc,eff)*se*dz*trk*fat*noise;
+    loss.kur+=Math.max(0,rev1(cc,s/cpc)-rev1(cc,eff))*se*dz*trk*fat*noise*marj;
+    loss.tbm+=Math.max(0,rev1(cc,s)-rev1(cc,s/cpc))*se*dz*trk*fat*noise*marj;
+    if(trk<1)loss.takip+=v/trk*(1-trk)*marj;
+    if(fat<1)loss.yorgunluk+=v/fat*(1-fat)*marj;
+    if(dz<1)loss.talep+=v/dz*(1-dz)*marj;
+    const hedge=mit.kurk&&cc.pb==='USD'?s*.015:0;
+    mr+=v;ms+=s+hedge;
+    if(mit.kural){cut[i]=(v*marj/Math.max(s,1))<.8?.5:1}});
+   const capiC=mit.capi&&m===0?150e3:0;const pr=mr*marj-ms-fixed-rotC-capiC;c+=pr;cp+=pr;R+=mr;SP+=ms;cum[m][n]=cp;if(c<0)neg[n]=1}
+  cash[n]=c;rev[n]=R;sp[n]=SP}
+ const q=(arr,p)=>{const s=Float64Array.from(arr).sort();return s[Math.min(s.length-1,Math.floor(p*s.length))]};
+ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const band=cum.map(a=>({p10:q(a,.1),p50:q(a,.5),p90:q(a,.9)}));
+ Object.keys(loss).forEach(k=>loss[k]/=N);
+ const prof=cum[M-1];
+ return {mons,band,pNeg:neg.reduce((a,b)=>a+b,0)/N,eProf:mean(prof),p10:q(prof,.1),p90:q(prof,.9),eRev:mean(rev),eSp:mean(sp),pLoss:prof.reduce((a,v)=>a+(v<0?1:0),0)/N,loss,plan:Object.fromEntries(ch.map((c,i)=>[c.ad,P[i]]))}}
+
+/* ============ compute everything ============ */
+let A,OPT,SIM,MITD,BT;
+function compute(){A=analyze(D);const curT=A.ch.reduce((a,c)=>a+c.cur,0);if(UI.total==null||!isFinite(UI.total))UI.total=curT;
+ OPT={cur:curPlan(A),opt:optimize(A,curT),curT};OPT.dRev=planRev(A,OPT.opt)-planRev(A,OPT.cur);OPT.dProf=OPT.dRev*A.marj;BT=bestTotal(A);
+ const plan=UI.plan==='oneri'?optimize(A,UI.total):(()=>{const o={},k=UI.total/(curT||1);A.ch.forEach(c=>o[c.ad]=c.cur*k);return o})();
+ SIM=simulate(A,plan,UI.mit);
+ const base=simulate(A,plan,{},1000,3);MITD={};MIT.forEach(m=>{const s=simulate(A,plan,{[m.k]:true},1000,3);MITD[m.k]={dP:s.eProf-base.eProf,dNeg:s.pNeg-base.pNeg}})}
+
+/* ============ findings ============ */
+function findings(){const F=[],marj=A.marj;
+ if(OPT.dProf>1000){const mv=A.ch.map(c=>({ad:c.ad,d:(OPT.opt[c.ad]||0)-c.cur})).sort((a,b)=>b.d-a.d);const up=mv.filter(x=>x.d>OPT.curT*.02).slice(0,2),dn=mv.filter(x=>x.d<-OPT.curT*.02).reverse().slice(0,2);
+  F.push({who:'butce',imp:OPT.dProf,u:'aylık ek brüt kâr',t:`Aynı bütçeyle ${tl(OPT.dProf)} daha fazla kâr`,d:`Toplam ${tl(OPT.curT)}/ay değişmeden: ${dn.map(x=>`${x.ad} −${tl(-x.d)}`).join(', ')} → ${up.map(x=>`${x.ad} +${tl(x.d)}`).join(', ')}. Tahmini ek ciro ${tl(OPT.dRev)}/ay. Kanalların son aylardaki getiri eğrisine dayanır.`,go:'butce'})}
+ A.ch.filter(c=>c.l3.s>0&&c.l3.proas<1).forEach(c=>{const loss=-(c.l3.contrib/A.nm);F.push({who:'kanal',imp:loss,u:'aylık zarar',t:`${c.ad} para kaybettiriyor`,d:`Son 3 ayda her ₺1 reklam için ${x2(c.l3.proas)} ₺ brüt kâr döndü (ROAS ${x2(c.l3.roas)}, başa baş ${x2(A.be)}). Bütçeyi kısmak ya da kreatif/hedeflemeyi yenilemek gerekiyor.`,go:'kanallar'})});
+ A.ch.filter(c=>c.l3.proas>=1&&c.a>0).forEach(c=>{const mp=marj*mrev(c,c.cur);if(mp<.9){const ex=Math.max(0,c.cur-(()=>{let s=c.cur;while(s>c.floor&&marj*mrev(c,s)<1)s*=.97;return s})());const save=ex*(1-marj*(rev1(c,c.cur)-rev1(c,c.cur-ex))/Math.max(ex,1)/marj*marj);
+  F.push({who:'kanal',imp:Math.max(0,(ex-(rev1(c,c.cur)-rev1(c,c.cur-ex))*marj)),u:'aylık boşa harcama',t:`${c.ad} doymuş: son eklenen liralar zarar ediyor`,d:`Ortalamada her ₺1 ${x2(c.l3.proas)} ₺ kâr bırakıyor ama mevcut bütçede son eklenen ₺1 yalnızca ${x2(mp)} ₺ getiriyor. Yaklaşık ${tl(ex)}/ay bütçe başka kanalda daha iyi çalışır.`,go:'butce'})}});
+ const bad=A.kr.filter(k=>k.st==='crit');if(bad.length){const w=bad.reduce((a,k)=>a+k.waste,0);F.push({who:'kreatif',imp:w,u:'yorgunluk kaybı',t:`${bad.length} kreatif yorulmuş`,d:`${bad.map(k=>k.ad).join(', ')}: tıklama oranı ilk haftalara göre ${pct(Math.max(...bad.map(k=>k.drop)))}'e kadar düştü. Aynı gösterim maliyetiyle aynı tıklamayı almak için bu kadar fazla ödeniyor.`,go:'kreatif'})}
+ const top=Object.entries(SIM.loss).sort((a,b)=>b[1]-a[1])[0];
+ F.push({who:'risk',imp:top[1],u:'12 ayda beklenen kayıp',t:`En büyük risk: ${CATS[top[0]].n.toLowerCase()}`,d:`2.000 senaryoda 12 aylık beklenen katkı ${tl(SIM.eProf)}; zarar etme olasılığı ${pct(SIM.pLoss)}${SIM.pNeg>0?`, nakdin eksiye düşme olasılığı ${pct(SIM.pNeg)}`:''}. ${CATS[top[0]].d}`,go:'tahmin'});
+ const sh=A.ch.map(c=>({ad:c.ad,s:c.cur/(OPT.curT||1)})).sort((a,b)=>b.s-a.s)[0];if(sh&&sh.s>.35)F.push({who:'risk',imp:SIM.loss.hesap,u:'hesap riski, 12 ay',t:`Bütçenin ${pct(sh.s)}'i tek kanalda: ${sh.ad}`,d:`Bu hesap 1–2 ay kapanırsa satışın büyük kısmı durur. Kanal sınırı önlemini tahmin sayfasında dene.`,go:'tahmin'});
+ const prior=A.ch.filter(c=>c.fit==='varsayım');if(prior.length)F.push({who:'veri',imp:0,u:'',t:`${prior.length} kanalda veri az`,d:`${prior.map(c=>c.ad).join(', ')} için getiri eğrisi 4 aydan az ya da çok benzer bütçeli veriden hesaplanamadı; varsayılan eğri (0,7) kullanıldı. En az 4–6 aylık veri ekle.`,go:'veri'});
+ const lc=A.tot.v?A.tot.s/A.tot.v:0;if(lc>0)F.push({who:'bas',imp:0,u:'',t:`Müşteri edinme maliyeti ${tlf(lc)}, müşteri değeri ${tlf(A.ltv)}`,d:`LTV:CAC ${x2(A.ltv/lc,1)}. ${A.ltv/lc>=3?'Sağlıklı (3\'ün üstü).':A.ltv/lc>=1?'Kârlı ama ince; 3\'e çıkarmak için tekrar satın almayı artır ya da edinme maliyetini düşür.':'Her yeni müşteri zarar ettiriyor.'} (Müşteri değeri = sepet × brüt marj × ortalama sipariş sayısı.)`,go:'kanallar'});
+ return F.sort((a,b)=>b.imp-a.imp)}
+
+/* ============ charts ============ */
+const tip=$('tip');document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.classList.remove('on');return}tip.innerHTML=t.dataset.tip;tip.classList.add('on');const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'});
+const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v||1))),f=v/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p};
+function axisTicks(lo,hi,n=4){const st=nice((hi-lo)/n||1);const a=[];let v=Math.floor(lo/st)*st;a.push(v);while(v<hi-1e-9){v+=st;a.push(v)}return a}
+function lineChart(series,labels,{h=230,fmt=tl,W=720}={}){const H=h,L=54,R=78,T=12,B=26;const all=series.flatMap(s=>s.v);const hi=Math.max(...all)*1.08,lo=0;const tk=axisTicks(lo,hi);const top=tk[tk.length-1];
+ const X=i=>L+(labels.length===1?0:(W-L-R)*i/(labels.length-1)),Y=v=>T+(H-T-B)*(1-(v-lo)/(top-lo));
+ let g=tk.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2a2a30"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`).join('');
+ g+=labels.map((l,i)=>`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${esc(l)}</text>`).join('');
+ series.forEach(s=>{g+=`<path d="${s.v.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;s.v.forEach((v,i)=>g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.2" fill="${s.c}" stroke="var(--t1)" stroke-width="2"/>`);const lv=s.v[s.v.length-1];g+=`<text class="lab" x="${W-R+8}" y="${Y(lv)+4}">${esc(s.n)}</text>`});
+ const cw=(W-L-R)/Math.max(1,labels.length-1);
+ g+=labels.map((l,i)=>`<rect x="${X(i)-cw/2}" y="${T}" width="${cw}" height="${H-T-B}" fill="transparent" data-tip="<b>${esc(l)}</b><br>${series.map(s=>`${esc(s.n)}: ${fmt(s.v[i])}`).join('<br>')}${series.length===2?`<br>ROAS: ${x2(series[1].v[i]/(series[0].v[i]||1))}`:''}"/>`).join('');
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`}
+function hbars(items,{ref=null,refLab='',fmt=v=>x2(v),max=null,W=720,L=150}={}){const rh=34,R=90,H=items.length*rh+24;const mx=max||Math.max(...items.map(i=>i.v),ref||0)*1.1;const X=v=>L+(W-L-R)*v/mx;
+ let g='';items.forEach((it,k)=>{const y=k*rh+6;const w=Math.max(6,X(it.v)-L);g+=`<text class="lab" x="${L-10}" y="${y+16}" text-anchor="end">${esc(it.n)}</text><path d="M${L} ${y+4}h${w-4}a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-${w-4}z" fill="${it.c}"/><text class="lab" x="${L+w+8}" y="${y+16}">${fmt(it.v)}${it.tag?' · '+it.tag:''}</text><rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent" data-tip="${esc(it.tip||'')}"/>`});
+ if(ref!=null)g+=`<line x1="${X(ref)}" x2="${X(ref)}" y1="0" y2="${H-18}" stroke="var(--soft)" stroke-dasharray="4 4"/><text x="${X(ref)}" y="${H-4}" text-anchor="middle">${esc(refLab)}</text>`;
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`}
+function pairBars(rows){const W=720,rh=50,L=150,R=80,H=rows.length*rh+8;const mx=Math.max(...rows.flatMap(r=>[r.a,r.b]))*1.08;const X=v=>L+(W-L-R)*v/mx;let g='';
+ rows.forEach((r,k)=>{const y=k*rh+4;const bar=(v,yy,c)=>{const w=Math.max(6,X(v)-L);return `<path d="M${L} ${yy}h${w-4}a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-${w-4}z" fill="${c}"/><text class="lab" x="${L+w+8}" y="${yy+11}">${tl(v)}</text>`};
+  g+=`<text class="lab" x="${L-10}" y="${y+20}" text-anchor="end">${esc(r.n)}</text>`+bar(r.a,y+4,'var(--neutral)')+bar(r.b,y+21,'var(--acc)')+`<rect x="0" y="${y}" width="${W}" height="${rh-6}" fill="transparent" data-tip="<b>${esc(r.n)}</b><br>Şu an: ${tl(r.a)}<br>Öneri: ${tl(r.b)} (${r.b>=r.a?'+':'−'}${tl(Math.abs(r.b-r.a))})"/>`});
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`}
+function fan(S,W=720){const H=300,L=58,R=20,T=12,B=26;const lo=Math.min(0,...S.band.map(b=>b.p10)),hi=Math.max(...S.band.map(b=>b.p90),1);const tk=axisTicks(lo,hi);const a=tk[0],b=tk[tk.length-1];
+ const X=i=>L+(W-L-R)*(i+1)/12,Y=v=>T+(H-T-B)*(1-(v-a)/(b-a));
+ let g=tk.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#575860':'#2a2a30'}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${tl(v)}</text>`).join('');
+ const pts=[[0,0,0,0]].concat(S.band.map((bb,i)=>[i+1,bb.p10,bb.p50,bb.p90]));const XX=i=>L+(W-L-R)*i/12;
+ g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+XX(p[0])+' '+Y(p[3])).join('')}${pts.slice().reverse().map(p=>'L'+XX(p[0])+' '+Y(p[1])).join('')}Z" fill="var(--acc)" opacity=".22"/>`;
+ g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+XX(p[0])+' '+Y(p[2])).join('')}" fill="none" stroke="var(--acc2)" stroke-width="2"/>`;
+ g+=S.mons.map((m,i)=>i%2===0||i===11?`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${ayAd(m)}</text>`:'').join('');
+ g+=S.band.map((bb,i)=>`<rect x="${X(i)-(W-L-R)/24}" y="${T}" width="${(W-L-R)/12}" height="${H-T-B}" fill="transparent" data-tip="<b>${ayAd(S.mons[i])} sonu, birikimli katkı</b><br>Kötü (%10): ${tl(bb.p10)}<br>Medyan: ${tl(bb.p50)}<br>İyi (%90): ${tl(bb.p90)}"/>`).join('');
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`}
+
+/* ============ pages ============ */
+const PAGES=[['genel','Genel bakış'],['kanallar','Kanallar'],['butce','Bütçe planı'],['kreatif','Kreatifler'],['tahmin','Tahmin ve risk'],['veri','Veri'],['kaynak','Kaynaklar']];
+function renderRail(){const F=findings();$('rail').innerHTML=`<div class="brand">${MON.bas.svg()}<div><b>Mischive</b><small>Reklam AI</small></div></div>`+PAGES.map(([k,n])=>`<button class="nav${UI.page===k?' on':''}" data-p="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}${k==='genel'?`<em>${F.length}</em>`:''}</button>`).join('')+`<div class="railfoot"><div class="co">Çalışma alanı<b>${esc(D.ad)}</b></div><button class="btn" id="upl">Veri yükle</button></div>`}
+const head=(t,p,sp='')=>`<div class="head"><div><h1>${t}</h1>${p?`<p>${p}</p>`:''}</div>${sp?`<div class="sp">${sp}</div>`:''}</div>`;
+function pGenel(){const F=findings(),t=A.tot,roas=t.s?t.r/t.s:0,cac=t.v?t.s/t.v:0;
+ const kp=[['Aylık reklam harcaması',tl(t.s/A.nm),'son 3 ay ortalaması'],['Reklamdan gelen ciro',tl(t.r/A.nm),'aylık, platform raporlarına göre'],['ROAS',x2(roas),`başa baş ${x2(A.be)} (marj ${pct(A.marj)})`],['Kârlı ROAS',x2(roas*A.marj),'₺1 reklamın bıraktığı brüt kâr'],['Müşteri edinme maliyeti',tlf(cac),'sipariş başına'],['LTV:CAC',x2(A.ltv/(cac||1),1),'3 ve üstü sağlıklı']];
+ return head(`Merhaba, ${esc(D.ad)} için ${F.length} bulgum var`,`Son ${A.months.length} aylık reklam verini (${A.months.length?ayAd(A.months[0])+' – '+ayAd(A.months[A.months.length-1]):'veri yok'}) analiz ettim. Bulgular kâr etkisine göre sıralı.`,`<button class="btn pri" data-p="butce">Bütçe önerisini gör</button>`)+
+ `<div class="grid kpis">${kp.map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v num">${k[1]}</div><div class="n">${k[2]}</div></div>`).join('')}</div>
+ <div class="grid two" style="margin-top:12px"><div class="card"><h2>Bulgular ve öneriler</h2><p class="sub">Her bulgunun yanında hangi analistin bulduğu ve tahmini parasal etkisi var.</p>${F.map(f=>`<div class="find"><div class="av">${MON[f.who].svg()}</div><div><div class="who">${MON[f.who].n} · ${MON[f.who].r}</div><div class="t">${esc(f.t)}</div><div class="d">${esc(f.d)}</div><button class="go" data-p="${f.go}">Ayrıntı →</button></div><div class="imp">${f.imp>0?`<b class="num">${tl(f.imp)}</b><span>${f.u}</span>`:''}</div></div>`).join('')}</div>
+ <div class="grid" style="align-content:start"><div class="card"><h2>Harcama ve ciro</h2><p class="sub">Aylık, tüm kanallar. Üzerine gel: ROAS.</p><div class="legend"><span><i class="ln" style="background:${SER[0]}"></i>Harcama</span><span><i class="ln" style="background:${SER[1]}"></i>Ciro</span></div>${A.monthly.length?lineChart([{n:'Harcama',c:SER[0],v:A.monthly.map(m=>m.s)},{n:'Ciro',c:SER[1],v:A.monthly.map(m=>m.r)}],A.monthly.map(m=>ayAd(m.ay)),{W:470,h:250}):'<p class="sub">Veri yok.</p>'}</div>
+ <div class="card"><h2>Kanalların kârlılığı</h2><p class="sub">Son 3 ay, ₺1 reklamın bıraktığı brüt kâr. Kesik çizginin solu zarar.</p>${chProasChart()}</div></div></div>`}
+function chProasChart(W=470){const it=A.ch.filter(c=>c.l3.s>0).sort((a,b)=>b.l3.proas-a.l3.proas).map(c=>({n:c.ad,v:c.l3.proas,c:c.l3.proas<1?'var(--crit)':chCol(c.i),tag:c.l3.proas<1?'zarar':'',tip:`<b>${esc(c.ad)}</b><br>Kârlı ROAS: ${x2(c.l3.proas)}<br>ROAS: ${x2(c.l3.roas)}<br>Katkı: ${tl(c.l3.contrib/A.nm)}/ay`}));return it.length?hbars(it,{ref:1,refLab:'başa baş 1,0',W,L:120}):'<p class="sub">Veri yok.</p>'}
+function pKanallar(){const rows=A.ch.map(c=>{const mp=A.marj*mrev(c,c.cur);const st=c.l3.proas<1?stat('crit','Zarar'):mp<.9?stat('warn','Doymuş'):mp>1.5?stat('good','Büyüt'):stat('good','Dengeli');
+  return `<tr><td><span class="sw" style="background:${chCol(c.i)}"></span>${esc(c.ad)} <span style="color:var(--dim);font-size:11.5px">${c.pb}</span></td><td class="num">${tl(c.l3.s/A.nm)}</td><td class="num">${tl(c.l3.r/A.nm)}</td><td class="num">${c.l3.cpc?tlf(c.l3.cpc):'–'}</td><td class="num">${c.l3.cvr?pct(c.l3.cvr,2):'–'}</td><td class="num">${c.l3.cpa?tlf(c.l3.cpa):'–'}</td><td class="num">${x2(c.l3.roas)}</td><td class="num">${x2(c.l3.proas)}</td><td class="num" data-tip="Mevcut bütçeye ₺1 daha eklersen tahmini brüt kâr. Eğri: ${esc(c.fit)}, eğim ${x2(c.b)}">${x2(mp)}</td><td class="num">${c.trend?(c.trend>0?'+':'')+pct(c.trend):'–'}</td><td>${st}</td></tr>`}).join('');
+ return head('Kanallar','Son 3 ayın ortalaması. Marjinal kâr: mevcut bütçeye eklenecek bir sonraki ₺1\'in tahmini getirisi. Ortalama getiri iyi görünse de marjinali 1\'in altındaysa kanal doymuştur.')+
+ `<div class="card scroll"><table class="tbl"><thead><tr><th>Kanal</th><th>Harcama/ay</th><th>Ciro/ay</th><th>TBM</th><th>Dönüşüm oranı</th><th>Sipariş maliyeti</th><th>ROAS</th><th>Kârlı ROAS</th><th>Marjinal kâr</th><th>ROAS trendi</th><th>Durum</th></tr></thead><tbody>${rows}</tbody></table>
+ <p class="note">Kârlı ROAS = ROAS × brüt marj (${pct(A.marj)}). Marjinal kâr, kanalın aylık harcama–ciro ilişkisinden kurulan getiri eğrisinden gelir (ciro = a × harcama<sup>eğim</sup>, sezon etkisi ayrıldıktan sonra). ROAS trendi: ilk aydan son aya değişim. Ciro, reklam platformlarının kendi atıf raporundan gelir; platformlar aynı satışı birden çok kez sayabilir.</p></div>
+ <div class="grid two" style="margin-top:12px"><div class="card"><h2>Kârlı ROAS</h2><p class="sub">Son 3 ay</p>${chProasChart(560)}</div><div class="card"><h2>Kanal başına aylık katkı</h2><p class="sub">Brüt kâr eksi reklam harcaması, son 3 ay ortalaması</p>${hbars(A.ch.filter(c=>c.l3.s>0).sort((a,b)=>b.l3.contrib-a.l3.contrib).map(c=>({n:c.ad,v:Math.max(0,c.l3.contrib/A.nm),c:c.l3.contrib<0?'var(--crit)':chCol(c.i),tag:c.l3.contrib<0?'zarar '+tl(-c.l3.contrib/A.nm):'',tip:`<b>${esc(c.ad)}</b><br>Katkı: ${tl(c.l3.contrib/A.nm)}/ay`})),{fmt:v=>tl(v),W:560,L:130})}</div></div>`}
+function pButce(){const curT=OPT.curT,T=UI.total,plan=optimize(A,T),cp=curPlan(A);const dR=planRev(A,plan)-planRev(A,cp)*(T/curT)**0,dP=(planRev(A,plan)*A.marj-T)-(planRev(A,cp)*A.marj-curT);
+ const rows=A.ch.map(c=>({n:c.ad,a:c.cur,b:plan[c.ad]||0}));
+ return head('Bütçe planı','Her kanalın getiri eğrisine göre bütçeyi, bir sonraki ₺1\'in en çok kâr getireceği yere dağıtıyorum. Her kanal mevcut bütçesinin en az %25\'ini korur ve geçmişte görülen en yüksek harcamanın 2,2 katını aşmaz.')+
+ `<div class="grid kpis"><div class="card kpi"><div class="l">Toplam aylık bütçe</div><div class="v num">${tl(T)}</div><div class="n">şu an ${tl(curT)}</div></div><div class="card kpi"><div class="l">Tahmini aylık ciro</div><div class="v num">${tl(planRev(A,plan))}</div><div class="n">şu anki dağılımla ${tl(planRev(A,cp))}</div></div><div class="card kpi"><div class="l">Aylık katkıdaki değişim</div><div class="v num" style="color:${dP>=0?'var(--ink)':'var(--crit)'}">${dP>=0?'+':''}${tl(dP)}</div><div class="n">brüt kâr − reklam, şu anki plana göre</div></div><div class="card kpi"><div class="l">Kârı en yükselten toplam</div><div class="v num">${tl(BT)}</div><div class="n">son ₺1'in kârı 0'a indiği nokta</div></div></div>
+ <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><div><h2>Önerilen dağılım</h2><p class="sub" style="margin:0">Toplamı değiştir, dağılım yeniden hesaplansın.</p></div><div class="row"><input type="range" id="tot" min="${Math.round(curT*.4)}" max="${Math.round(curT*2)}" step="${Math.round(curT/100)}" value="${Math.round(T)}" aria-label="Toplam aylık bütçe"><button class="btn" id="totCur">Mevcut</button><button class="btn" id="totBest">En kârlı</button></div></div>
+ <div class="legend" style="margin-top:12px"><span><i style="background:var(--neutral)"></i>Şu an</span><span><i style="background:var(--acc)"></i>Öneri</span></div>${pairBars(rows)}</div>
+ <div class="card scroll" style="margin-top:12px"><table class="tbl"><thead><tr><th>Kanal</th><th>Şu an</th><th>Öneri</th><th>Fark</th><th>Tahmini ciro</th><th>Son ₺1'in kârı</th></tr></thead><tbody>${A.ch.map(c=>{const b=plan[c.ad]||0;return `<tr><td><span class="sw" style="background:${chCol(c.i)}"></span>${esc(c.ad)}</td><td class="num">${tl(c.cur)}</td><td class="num">${tl(b)}</td><td class="num">${b>=c.cur?'+':'−'}${tl(Math.abs(b-c.cur))}</td><td class="num">${tl(rev1(c,b))}</td><td class="num">${x2(A.marj*mrev(c,b))}</td></tr>`}).join('')}</tbody></table>
+ <p class="note">Ciro tahmini sezon ortalamasındaki bir ay içindir. Eğriler geçmiş verinden çıkar; geçmişte hiç denenmemiş bütçe seviyeleri belirsizdir, o yüzden büyük kaydırmaları birkaç hafta test ederek yap.</p><div class="row" style="margin-top:10px"><button class="btn pri" id="toSim">Bu planla 12 ay tahmin et</button></div></div>`}
+function pKreatif(){const K=A.kr;const w=K.filter(k=>k.st!=='good').reduce((a,k)=>a+k.waste,0);
+ return head('Kreatifler','Tıklama oranının ilk haftalara göre düşüşü ve sıklık (bir kişinin reklamı ortalama kaç kez gördüğü) yorgunluğu gösterir. %30\'dan fazla düşüş ya da 4,5\'in üstünde sıklık: değiştir.')+
+ `<div class="grid kpis"><div class="card kpi"><div class="l">Değiştirilmesi gereken</div><div class="v num">${K.filter(k=>k.st==='crit').length}</div><div class="n">${K.length} kreatiften</div></div><div class="card kpi"><div class="l">İzlenecek</div><div class="v num">${K.filter(k=>k.st==='warn').length}</div><div class="n">%15–30 düşüş ya da sıklık 3,5+</div></div><div class="card kpi"><div class="l">Yorgunluk kaybı</div><div class="v num">${tl(w)}</div><div class="n">aynı tıklama için fazladan ödenen</div></div></div>
+ <div class="card scroll" style="margin-top:12px"><table class="tbl"><thead><tr><th>Kreatif</th><th>Kanal</th><th>Gün</th><th>Sıklık</th><th>TO ilk</th><th>TO şimdi</th><th>Düşüş</th><th>Harcama</th><th>Kayıp</th><th>Durum</th></tr></thead><tbody>${K.sort((a,b)=>b.waste-a.waste).map(k=>`<tr><td>${esc(k.ad)}</td><td style="text-align:left">${esc(k.kanal)}</td><td class="num">${num(k.gun)}</td><td class="num">${x2(k.f,1)}</td><td class="num">%${x2(num(k.ctr_ilk))}</td><td class="num">%${x2(num(k.ctr_son))}</td><td class="num">${pct(k.drop)}</td><td class="num">${tl(num(k.harcama))}</td><td class="num">${tl(k.waste)}</td><td>${k.st==='crit'?stat('crit','Değiştir'):k.st==='warn'?stat('warn','İzle'):stat('good','Sağlıklı')}</td></tr>`).join('')}</tbody></table>
+ <p class="note">TO: tıklama oranı. Kayıp = harcama × düşüş oranı: gösterim maliyeti sabitken tıklama oranı düşerse tıklama başına maliyet aynı oranda artar. Yorgun kreatifler 12 aylık tahminde kanal verimini her ay biraz daha düşürür; kreatif rotasyonu önlemi bunu kaldırır.</p></div>`}
+function pTahmin(){const S=SIM,curT=OPT.curT;const L=Object.entries(S.loss).sort((a,b)=>b[1]-a[1]);
+ return head('Tahmin ve risk',`Sonraki 12 ay için 2.000 senaryo: kur, tıklama maliyeti enflasyonu, Kasım–Aralık rekabeti, talep dalgalanması, reklam hesabı kapanması, ölçüm kaybı ve kreatif yorgunluğu rastgele ama verine göre kalibre edilmiş biçimde oluşuyor.`,`<div class="seg" role="group" aria-label="Plan"><button class="${UI.plan==='oneri'?'on':''}" data-plan="oneri">Önerilen dağılım</button><button class="${UI.plan==='mevcut'?'on':''}" data-plan="mevcut">Mevcut dağılım</button></div>`)+
+ `<div class="grid kpis"><div class="card kpi"><div class="l">12 ay beklenen katkı</div><div class="v num">${tl(S.eProf)}</div><div class="n">brüt kâr − reklam − sabit gider, bugünkü TL ile</div></div><div class="card kpi"><div class="l">Kötü / iyi senaryo</div><div class="v num" style="font-size:19px">${tl(S.p10)} / ${tl(S.p90)}</div><div class="n">%10 ve %90 dilimleri</div></div><div class="card kpi"><div class="l">Zarar etme olasılığı</div><div class="v num">${pct(S.pLoss)}</div><div class="n">12 ay sonunda katkı < 0</div></div><div class="card kpi"><div class="l">Nakdin eksiye düşmesi</div><div class="v num">${pct(S.pNeg)}</div><div class="n">başlangıç nakdi ${tl(num(D.ayarlar.nakit))}</div></div><div class="card kpi"><div class="l">Beklenen ROAS</div><div class="v num">${x2(S.eRev/(S.eSp||1))}</div><div class="n">aylık bütçe ${tl(UI.total)}</div></div></div>
+ <div class="grid two" style="margin-top:12px"><div class="card"><h2>Birikimli katkı</h2><p class="sub">Bant: senaryoların %80'i bu aralıkta. Çizgi: medyan.</p><div class="legend"><span><i style="background:var(--acc);opacity:.4"></i>%10–%90 aralığı</span><span><i class="ln" style="background:var(--acc2)"></i>Medyan</span></div>${fan(S,640)}</div>
+ <div class="card"><h2>Riskler</h2><p class="sub">12 ayda beklenen brüt kâr kaybı, senaryo ortalaması</p>${hbars(L.map(([k,v])=>({n:CATS[k].n,v,c:'var(--s1)',tip:`<b>${CATS[k].n}</b><br>${esc(CATS[k].d)}<br>Sorumlu: ${MON[CATS[k].own].n}`})),{fmt:v=>tl(v),W:470,L:170})}</div></div>
+ <div class="card" style="margin-top:12px"><h2>Önlemler</h2><p class="sub">Her önlemi tek başına 1.000 senaryoda denedim; fark, maliyeti düşüldükten sonraki 12 aylık beklenen katkı değişimidir. Seçtiklerin yukarıdaki tahmine eklenir.</p>${MIT.map(m=>{const d=MITD[m.k];return `<label class="mit"><input type="checkbox" data-mit="${m.k}" ${UI.mit[m.k]?'checked':''}><div><b>${m.n}</b><div class="d">${esc(m.d)}</div></div><div class="num" style="text-align:right"><b style="color:${d.dP>=0?'var(--ink)':'var(--crit)'}">${d.dP>=0?'+':''}${tl(d.dP)}</b><div class="d">${d.dNeg?'nakit riski '+(d.dNeg<0?'−':'+')+pct(Math.abs(d.dNeg),1):''}</div></div></label>`}).join('')}
+ <p class="note">Varsayımlar (Veri sayfasından değiştirilebilir): kur aylık %${x2(num(D.ayarlar.kur_beklenti_ay),1)} beklenen artış, %${x2(num(D.ayarlar.kur_oynaklik),1)} oynaklık, ayda %3 olasılıkla %8 sıçrama; tıklama maliyeti yıllık %${num(D.ayarlar.tbm_enflasyon_yil)} artar; senin fiyatların, bütçen ve sabit giderin yıllık %${num(D.ayarlar.fiyat_artisi_yil)} artar (tutarlar bugünkü TL ile gösterilir, yani yalnızca maliyetlerin fiyatlarından hızlı artan kısmı kayıp yazılır); Kasım'da %25, Aralık'ta %12 ek; her kanal için aylık %1,5 hesap kapanma olasılığı (influencer hariç); ayda %5 olasılıkla ölçüm kaybı (ciro −%22). Bu olasılıklar sektör deneyimine dayalı varsayımdır, ölçülmüş oran değildir.</p></div>`}
+const COLS={performans:['ay','kanal','harcama','tiklama','donusum','gelir'],kanallar:['ad','pb','butce'],kreatifler:['ad','kanal','gun','frekans','ctr_ilk','ctr_son','harcama']};
+const HEAD={performans:['Ay','Kanal','Harcama ₺','Tıklama','Dönüşüm','Ciro ₺'],kanallar:['Kanal','Faturalama','Aylık bütçe ₺'],kreatifler:['Kreatif','Kanal','Gün','Sıklık','TO ilk %','TO şimdi %','Harcama ₺']};
+const TN={performans:'Aylık performans',kanallar:'Kanallar',kreatifler:'Kreatifler'};
+const isNum=(t,k)=>!['ay','kanal','ad','pb'].includes(k);
+function tblEdit(t){return `<div class="card scroll" style="margin-top:12px"><div class="row" style="justify-content:space-between"><h2>${TN[t]} <span style="color:var(--dim);font-weight:500;font-size:13px">${D[t].length} satır</span></h2><button class="btn" data-add="${t}">+ Satır ekle</button></div>
+ <table class="tbl edit" style="margin-top:8px"><thead><tr>${HEAD[t].map(h=>`<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${D[t].map((r,i)=>`<tr>${COLS[t].map(k=>`<td>${k==='pb'?`<select data-tb="${t}" data-i="${i}" data-k="${k}"><option${r[k]==='TL'?' selected':''}>TL</option><option${r[k]==='USD'?' selected':''}>USD</option></select>`:k==='ay'?`<input type="month" data-tb="${t}" data-i="${i}" data-k="${k}" value="${esc(r[k])}">`:`<input data-tb="${t}" data-i="${i}" data-k="${k}" value="${isNum(t,k)?fmtIn(r[k]):esc(r[k])}" ${isNum(t,k)?'inputmode="decimal"':''} ${k==='kanal'?'list="chl"':''}>`}</td>`).join('')}<td><button class="x" data-del="${t}" data-i="${i}" aria-label="Satırı sil">✕</button></td></tr>`).join('')}</tbody></table></div>`}
+const SET=[['aov','Ortalama sepet ₺'],['marj','Brüt marj %'],['tekrar','Müşteri başına ortalama sipariş'],['nakit','Bugünkü nakit ₺'],['sabit_gider_ay','Aylık sabit gider ₺'],['usdtry','USD/TRY'],['kur_beklenti_ay','Kur beklentisi, aylık %'],['kur_oynaklik','Kur oynaklığı, aylık %'],['tbm_enflasyon_yil','Tıklama maliyeti artışı, yıllık %'],['fiyat_artisi_yil','Kendi fiyat artışın, yıllık %'],['kreatif_maliyet_ay','Kreatif üretim maliyeti, aylık ₺']];
+function pVeri(){return head('Veri','Reklam platformlarından aldığın aylık raporları buraya koy. Excel\'den kopyala–yapıştır, dosya yükle ya da tabloya yaz. Her değişiklik kaydedilir ve analiz hemen yenilenir.',`<button class="btn" id="tpl">Excel şablonu indir</button><button class="btn" id="pick">Dosya yükle</button><button class="btn" id="fresh">Kendi markamı sıfırdan gir</button><button class="btn" id="rst">Örneğe dön</button>`)+
+ `<div class="card"><h2>Excel'den kopyala, buraya yapıştır</h2><p class="sub">Başlık satırını da kopyalarsan hangi tablo olduğunu ben bulurum. Meta, Google ve TikTok dışa aktarımlarındaki "Amount spent", "Cost", "Conversions", "Conversion value" gibi başlıkları da tanırım.</p>
+ <div class="row" style="margin-bottom:8px"><select id="pTbl" aria-label="Tablo"><option value="auto">Tabloyu kendin bul</option><option value="performans">Aylık performans</option><option value="kanallar">Kanallar</option><option value="kreatifler">Kreatifler</option></select><label style="font-size:12.5px;color:var(--dim)">Marka adı <input data-name value="${esc(D.ad)}" style="background:var(--t2);border:0;border-radius:8px;padding:7px 10px;margin-left:6px"></label></div>
+ <textarea id="pTxt" placeholder="Ay	Kanal	Harcama	Tıklama	Dönüşüm	Ciro&#10;2026-11	Meta Ads	480000	52000	1650	1420000"></textarea>
+ <div class="row" style="margin-top:8px"><button class="btn pri" id="pAdd">Ekle</button><button class="btn" id="pRep">Tablonun yerine koy</button></div><div id="msg"></div></div>
+ <datalist id="chl">${A.ch.map(c=>`<option value="${esc(c.ad)}">`).join('')}</datalist>
+ ${tblEdit('kanallar')}${tblEdit('performans')}${tblEdit('kreatifler')}
+ <div class="card" style="margin-top:12px"><h2>İşletme ve piyasa</h2><p class="sub">Marj kârlılığı, kur ve enflasyon tahmini belirler.</p><div class="form">${SET.map(([k,n])=>`<label>${n}<input data-set="${k}" value="${fmtIn(num(D.ayarlar[k]))}" inputmode="decimal"></label>`).join('')}</div>
+ <h2 style="margin-top:18px">Sezon endeksi</h2><p class="sub">100 = ortalama ay. Kasım'daki indirim dönemi gibi yoğun ayları yüksek gir.</p><div class="sez">${AY.map((a,i)=>`<label>${a}<input data-sez="${i}" value="${num(D.sezon[i])}" inputmode="decimal"></label>`).join('')}</div></div>`}
+function pKaynak(){return head('Kaynaklar ve yöntem','')+`<div class="card"><h2>Piyasa verileri</h2>${SRC.map(s=>`<div class="find" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="t">${s[0]}</div><div class="d">${esc(s[2])} · <a href="${s[3]}" target="_blank" rel="noopener">kaynak</a></div></div><div class="imp"><b class="num" style="font-size:14px">${s[1]}</b></div></div>`).join('')}</div>
+ <div class="card" style="margin-top:12px"><h2>Mischive nasıl hesaplıyor?</h2><div class="d" style="color:var(--soft);font-size:13.5px;line-height:1.65">
+ <p><b>Kanal analizi.</b> Her kanalın son 3 aylık harcaması, tıklaması, dönüşümü ve cirosu toplanır. ROAS = ciro ÷ harcama; kârlı ROAS = ROAS × brüt marj; 1'in altı reklamın kendini çıkaramadığı anlamına gelir.</p>
+ <p><b>Getiri eğrisi.</b> Reklam getirisi bütçeyle doğrusal artmaz: harcama ikiye katlanınca ciro daha az artar. Her kanal için ciro = a × harcama<sup>eğim</sup> eğrisi, sezon etkisi çıkarılmış aylık verilerin log–log regresyonuyla kurulur. Veri azsa eğim 0,7 varsayımına çekilir (4 ay ve üstünde veri giderek ağırlık kazanır).</p>
+ <p><b>Bütçe optimizasyonu.</b> Toplam bütçe küçük dilimler halinde, o an marjinal getirisi en yüksek kanala verilir. Her kanal mevcut bütçesinin %25'ini korur, geçmişte görülen en yüksek harcamanın 2,2 katını aşmaz.</p>
+ <p><b>Kreatif yorgunluğu.</b> Tıklama oranının ilk değerine göre düşüşü ve sıklıkla sınıflanır.</p>
+ <p><b>12 aylık tahmin.</b> 2.000 Monte Carlo senaryosu: kur (aylık beklenti + oynaklık + sıçrama), tıklama maliyeti enflasyonu ve sezonluk açık artırma, talep şokları, kanal gürültüsü, hesap kapanması, ölçüm kaybı ve kreatif yorgunluğu. Olay olasılıkları varsayımdır ve sayfada açıkça yazılıdır.</p>
+ <p><b>Sınırlar.</b> Ciro platform atfına dayanır ve kanallar aynı satışı çift sayabilir; gerçek artımlı etkiyi ölçmek için coğrafi ya da hesap bazlı test gerekir. Örnek marka (Lavanta Kozmetik) uydurmadır.</p></div></div>`}
+function render(){compute();renderRail();$('logoM').innerHTML=MON.bas.svg();const f={genel:pGenel,kanallar:pKanallar,butce:pButce,kreatif:pKreatif,tahmin:pTahmin,veri:pVeri,kaynak:pKaynak}[UI.page];$('main').innerHTML=f();if(UI.page==='veri'&&UI.lastMsg)msg(UI.lastMsg,UI.lastBad)}
+function soft(){compute();renderRail();toast('✓ Kaydedildi, analiz güncellendi')}
+
+/* ============ events ============ */
+let tmr;const later=fn=>{clearTimeout(tmr);tmr=setTimeout(fn,250)};
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-p]');if(!t)return;
+ if(t.dataset.p){UI.page=t.dataset.p;render();window.scrollTo(0,0);return}
+ if(t.dataset.plan){UI.plan=t.dataset.plan;render();return}
+ if(t.dataset.add){const k=t.dataset.add;const tmp={};COLS[k].forEach(c=>tmp[c]=isNum(k,c)?0:'');if(k==='kanallar')tmp.pb='TL';if(k==='performans'){tmp.ay=A.months[A.months.length-1]||new Date().toISOString().slice(0,7)}D[k].push(tmp);save();render();const ins=document.querySelectorAll(`[data-tb="${k}"][data-i="${D[k].length-1}"]`);if(ins[0]){ins[0].focus();ins[0].scrollIntoView({block:'center'})}return}
+ if(t.dataset.del){D[t.dataset.del].splice(+t.dataset.i,1);save();render();return}
+ switch(t.id){case 'upl':case 'pick':$('file').click();break;case 'runM':render();toast('Analiz yenilendi');break;
+  case 'totCur':UI.total=OPT.curT;render();break;case 'totBest':UI.total=BT;render();break;case 'toSim':UI.plan='oneri';UI.page='tahmin';render();break;
+  case 'pAdd':pasteRows(false);break;case 'pRep':pasteRows(true);break;case 'tpl':template();break;
+  case 'rst':D=clone(SAMPLE);UI.total=null;save();UI.lastMsg='Örnek veriye dönüldü.';render();break;
+  case 'fresh':{const now=new Date();const ms=[];for(let i=6;i>=1;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
+   D={ad:'Markam',ayarlar:{...clone(SAMPLE.ayarlar),nakit:0,sabit_gider_ay:0},sezon:clone(SAMPLE.sezon),kanallar:[{ad:'Meta Ads',pb:'USD',butce:0},{ad:'Google Ads',pb:'USD',butce:0}],performans:ms.flatMap(ay=>['Meta Ads','Google Ads'].map(kanal=>({ay,kanal,harcama:0,tiklama:0,donusum:0,gelir:0}))),kreatifler:[]};UI.total=null;save();UI.lastMsg='Boş şablon hazır: son 6 ay için her kanalın harcama ve cirosunu gir ya da platform raporunu yapıştır. Kanal eklemek için Kanallar tablosunu kullan.';render();break}}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='tot'){UI.total=+t.value;later(()=>{const y=scrollY;render();scrollTo(0,y)})}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.mit){UI.mit[t.dataset.mit]=t.checked;const y=scrollY;render();scrollTo(0,y);return}
+ if(t.hasAttribute('data-name')){D.ad=t.value.trim()||'Markam';save();soft();return}
+ if(t.dataset.set){D.ayarlar[t.dataset.set]=num(t.value);save();soft();return}
+ if(t.dataset.sez){D.sezon[+t.dataset.sez]=num(t.value)||100;save();soft();return}
+ if(t.dataset.tb){const r=D[t.dataset.tb][+t.dataset.i],k=t.dataset.k;r[k]=isNum(t.dataset.tb,k)?num(t.value):t.value.trim();if(isNum(t.dataset.tb,k))t.value=fmtIn(r[k]);save();soft()}});
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2000)}
+function msg(s,bad){UI.lastMsg=s;UI.lastBad=!!bad;const m=$('msg');if(!m)return;m.style.display='block';m.style.color=bad?'var(--crit)':'var(--ink)';m.textContent=s}
+
+/* ============ import ============ */
+const MAPS={performans:{ay:['ay','tarih','donem','month','date','reporting starts','reporting start','gun','day','week','hafta'],kanal:['kanal','channel','platform','kaynak','source','medium'],harcama:['harcama','spend','cost','maliyet','amount spent','amount spent (try)','amount spent (usd)','harcanan tutar','harcanan tutar (try)','tutar'],tiklama:['tiklama','clicks','click','link clicks','tiklamalar','baglanti tiklamalari'],donusum:['donusum','conversions','purchases','satin almalar','satin alma','siparis','donusumler','results','sonuclar'],gelir:['gelir','ciro','revenue','conversion value','conv. value','purchases conversion value','donusum degeri','satin alma donusum degeri','satis']},
+ kanallar:{ad:['ad','kanal','channel','platform'],butce:['butce','budget','aylik butce'],pb:['pb','para birimi','currency','faturalama']},
+ kreatifler:{ad:['ad','kreatif','reklam','ad name','reklam adi','creative'],kanal:['kanal','channel','platform'],gun:['gun','yas','days','age'],frekans:['frekans','siklik','frequency'],ctr_ilk:['ctr_ilk','to ilk','ilk ctr','ctr first','baslangic ctr'],ctr_son:['ctr_son','to simdi','ctr','son ctr','ctr (link click-through rate)','tiklama orani'],harcama:['harcama','spend','cost','amount spent','harcanan tutar']}};
+const REQ={performans:['harcama','gelir'],kanallar:['ad','butce'],kreatifler:['ad','ctr_son']};
+const norm=s=>String(s).toLowerCase().trim().replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/\s+/g,' ');
+function mapRows(rows,table,defKanal){const M=MAPS[table];if(!rows.length)return null;const heads=Object.keys(rows[0]);const pick={};Object.keys(M).forEach(k=>{const hh=heads.find(x=>M[k].includes(norm(x)))||heads.find(x=>M[k].some(m=>m.length>4&&norm(x).startsWith(m)));if(hh)pick[k]=hh});
+ if(!REQ[table].every(k=>pick[k]))return null;
+ return rows.map(r=>{const o={};COLS[table].forEach(k=>{let v=pick[k]?r[pick[k]]:(k==='kanal'?defKanal||'':k==='pb'?'TL':isNum(table,k)?0:'');if(v instanceof Date)v=v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0');if(k==='ay'){const s=String(v).trim();let m=s.match(/^(\d{4})[-./](\d{1,2})/);if(!m){const z=s.match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})/);if(z)m=[0,z[3],z[2]]}v=m?m[1]+'-'+String(m[2]).padStart(2,'0'):s}
+  if(k==='pb')v=/usd|\$|dolar/i.test(String(v))?'USD':'TL';o[k]=isNum(table,k)?num(v):String(v??'').trim()});return o}).filter(o=>Object.values(o).some(v=>v!==''&&v!==0))}
+function monthly(list){const g={};list.forEach(r=>{const k=r.ay+'|'+r.kanal;if(!g[k])g[k]={...r,harcama:0,tiklama:0,donusum:0,gelir:0};['harcama','tiklama','donusum','gelir'].forEach(f=>g[k][f]+=num(r[f]))});return Object.values(g)}
+function guessTable(rows,defKanal){for(const t of ['performans','kreatifler','kanallar']){const m=mapRows(rows,t,defKanal);if(m)return[t,t==='performans'?monthly(m):m]}return null}
+function parseCSV(txt){const first=txt.split('\n')[0];const sep=first.includes('\t')?'\t':(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';const lines=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());const split=l=>{const o=[];let c='',q=false;for(const ch of l){if(ch==='"'){q=!q;continue}if(ch===sep&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o};const hd=split(lines[0]);return lines.slice(1).map(l=>{const v=split(l),o={};hd.forEach((h2,i)=>o[h2.trim()]=v[i]);return o})}
+const guessKanal=name=>{const n=norm(name);return /meta|facebook|fb|instagram/.test(n)?'Meta Ads':/tiktok/.test(n)?'TikTok Ads':/google|adwords/.test(n)?'Google Ads':/trendyol/.test(n)?'Trendyol Reklam':''};
+function mergePerf(list){const keys=new Set(list.map(r=>r.ay+'|'+r.kanal));D.performans=D.performans.filter(r=>!keys.has(r.ay+'|'+r.kanal)).concat(list);list.forEach(r=>{if(r.kanal&&!D.kanallar.some(k=>k.ad===r.kanal))D.kanallar.push({ad:r.kanal,pb:/meta|google|tiktok/i.test(r.kanal)?'USD':'TL',butce:0})})}
+function pasteRows(replace){const txt=$('pTxt').value.trim(),want=$('pTbl').value;if(!txt){msg('Önce Excel\'den kopyaladığın satırları kutuya yapıştır.',1);return}
+ const rows=parseCSV(txt);let res=null;
+ if(want==='auto')res=guessTable(rows);else{const m=mapRows(rows,want);if(m)res=[want,want==='performans'?monthly(m):m]}
+ if(!res&&want!=='auto'){const all=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim()),sep=all[0].includes('\t')?'\t':(all[0].match(/;/g)||[]).length>(all[0].match(/,/g)||[]).length?';':',';const out=all.map(l=>{const v=l.split(sep),o={};COLS[want].forEach((k,i)=>{o[k]=isNum(want,k)?num(v[i]):k==='pb'?(/usd/i.test(v[i]||'')?'USD':'TL'):String(v[i]??'').trim()});return o}).filter(o=>Object.values(o).some(v=>v!==''&&v!==0));if(out.length)res=[want,out]}
+ if(!res){msg('Tabloyu tanıyamadım. Yukarıdan hangi tablo olduğunu seç ya da başlık satırını da kopyala. Performans için en az harcama ve ciro sütunu gerekli.',1);return}
+ const [k,list]=res;if(replace)D[k]=list;else if(k==='performans')mergePerf(list);else D[k]=D[k].concat(list);if(k==='performans'&&replace)mergePerf([]);
+ save();UI.total=null;$('pTxt').value='';UI.lastMsg=`${list.length} satır ${TN[k].toLowerCase()} tablosuna ${replace?'yazıldı':'eklendi'}.`;UI.lastBad=false;render()}
+function template(){if(!window.XLSX){toast('Excel kütüphanesi yüklenemedi');return}const wb=XLSX.utils.book_new();
+ const sh=(t)=>XLSX.utils.json_to_sheet(D[t].map(r=>Object.fromEntries(COLS[t].map((k,i)=>[HEAD[t][i],r[k]]))));
+ XLSX.utils.book_append_sheet(wb,sh('performans'),'Performans');XLSX.utils.book_append_sheet(wb,sh('kanallar'),'Kanallar');XLSX.utils.book_append_sheet(wb,sh('kreatifler'),'Kreatifler');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Ayar','Değer'],...SET.map(([k,n])=>[n,num(D.ayarlar[k])])]),'Ayarlar');XLSX.writeFile(wb,'mischive-sablon.xlsx')}
+const HMAP=Object.fromEntries(Object.entries(HEAD).flatMap(([t,hs])=>hs.map((h,i)=>[norm(h),COLS[t][i]])));
+Object.values(MAPS).forEach(M=>Object.keys(M).forEach(k=>Object.entries(HMAP).forEach(([h,c])=>{if(c===k&&!M[k].includes(h))M[k].push(h)})));
+async function importFiles(files){const done=[],fail=[];
+ for(const f of files){try{const name=f.name.toLowerCase();const dk=guessKanal(f.name);
+  const take=(rows,label)=>{const g=guessTable(rows,dk);if(!g){fail.push(label);return}const [k,list]=g;if(k==='performans')mergePerf(list.filter(r=>r.kanal));else D[k]=list;done.push(label+' → '+TN[k].toLowerCase()+` (${list.length})`)};
+  if(name.endsWith('.json')){const j=JSON.parse(await f.text());['performans','kanallar','kreatifler'].forEach(k=>{if(Array.isArray(j[k]))D[k]=j[k]});if(j.ayarlar)Object.assign(D.ayarlar,j.ayarlar);if(Array.isArray(j.sezon))D.sezon=j.sezon;if(j.ad)D.ad=String(j.ad);done.push(f.name);continue}
+  if(name.endsWith('.csv')||name.endsWith('.tsv')||name.endsWith('.txt')){take(parseCSV(await f.text()),f.name);continue}
+  if(/\.xlsx?$/.test(name)){if(!window.XLSX)throw new Error('Excel kütüphanesi yüklenemedi');const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});wb.SheetNames.forEach(sn=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:''});if(norm(sn).startsWith('ayar')){rows.forEach(r=>{const v=Object.values(r);const s=SET.find(([k,n])=>norm(n)===norm(v[0])||k===norm(v[0]));if(s)D.ayarlar[s[0]]=num(v[1])})}else if(rows.length)take(rows,f.name+' / '+sn)});continue}
+  fail.push(f.name)}catch(x){fail.push(f.name+' ('+x.message+')')}}
+ save();UI.total=null;UI.page='veri';UI.lastMsg=(done.length?'Yüklendi: '+done.join(', ')+'. ':'')+(fail.length?'Okunamadı: '+fail.join(', ')+'. Başlıkları şablonla karşılaştır; performans için en az harcama ve ciro sütunu gerekli. Dosyada kanal sütunu yoksa dosya adına "meta", "google" ya da "tiktok" yaz.':'');UI.lastBad=!done.length;render()}
+$('file').onchange=e=>{if(e.target.files.length)importFiles([...e.target.files]);e.target.value=''};
+let dn=0;document.addEventListener('dragenter',e=>{if(![...e.dataTransfer.types].includes('Files'))return;e.preventDefault();dn++;$('drop').classList.add('on')});
+document.addEventListener('dragleave',()=>{if(--dn<=0){dn=0;$('drop').classList.remove('on')}});
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();dn=0;$('drop').classList.remove('on');if(e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])});
+render();
+}
+</script>
+</body>
+</html>
